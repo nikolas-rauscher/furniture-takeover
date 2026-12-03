@@ -1,0 +1,15 @@
+{
+  "name": "takeover-pitch",
+  "private": true,
+  "type": "module",
+  "description": "Demo Day poster and pitch deck for takeover (CS-500).",
+  "scripts": {
+    "poster": "cd poster && python3 build.py && node render.mjs",
+    "deck": "cd deck && python3 preview.py && node render.mjs",
+    "qr": "node tools/qrcheck.mjs"
+  },
+  "devDependencies": {
+    "jsqr": "^1.4.0",
+    "pngjs": "^7.0.0"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "v": 5,
+  "createdOnFiles": { "v": 1, "at": "2026-12-03T14:23:45Z" },
+  "lists": "css",
+  "format": { "v": 1, "shared": ["project/deck.css"] },
+  "title": "takeover pitch",
+  "cover": "cover",
+  "order": [
+    "cover",
+    "problem",
+    "product",
+    "pako",
+    "evidence",
+    "survey",
+    "sample",
+    "rules",
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "decisions",
+    "cycles",
+    "limits",
+    "delivery",
+    "next",
+    "close",
+    "appx-threats"
+  ],
+  "sections": {
+    "problem": { "description": "1 · The problem: who the users are and where passing things on stalls.", "start": "cover" },
+    "product": { "description": "3 · Product and development: what works today and the concept we tested.", "start": "product" },
+    "evidence": { "description": "2 · Evidence and decisions: earlier tests, the survey, one slide per hypothesis, and what we decided.", "start": "evidence" },
+    "evaluation": { "description": "4 · Evaluation and learning: what the evidence cannot show.", "start": "limits" },
+    "delivery": { "description": "5 · Delivery and adoption: onboarding, oversight, safety and ownership in a pilot.", "start": "delivery" },
+    "next": { "description": "6 · Next steps: priorities, the pilot and what stays open.", "start": "next" },
+    "appendix": { "description": "Threats to validity and how the survey handles them.", "start": "appx-threats" }
+  },
+  "faces": {
+    "dm-sans": {
+      "family": "DM Sans",
+      "href": "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+    }
+  },
+  "designSystems": []
+}

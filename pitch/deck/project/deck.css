@@ -1,0 +1,259 @@
+/* takeover brand: the app's own tokens (src/styles.css) on a 1920 × 1080 canvas. */
+:root {
+  --ink: #292929;
+  --soft: #4a4a46;
+  --muted: #686863;
+  --blue: #344eb5;
+  --blue-dark: #293e92;
+  --bg: #fbfbf9;
+  --canvas: #f4f4f1;
+  --card: #fffefb;
+  --line: #e3e3dd;
+  --lip: #d3d3cb;
+  --sand: #f7ebda;
+  --sky: #e3e9fc;
+  --butter: #fbf1d2;
+  --kraft: #d9a66b;
+  --kraft-shade: #c38c51;
+  --kraft-deep: #8e5b2d;
+  --placeholder: #6b4320;
+  --ok: #1e7b3a;
+  --mid: #7a7f87;
+  --no: #b3261e;
+}
+
+body {
+  font-family: "DM Sans", Arial, sans-serif;
+  color: var(--ink);
+}
+
+section {
+  background: var(--bg);
+  padding: 128px 128px 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  counter-increment: page;
+}
+section.alt {
+  background: var(--canvas);
+}
+section.accent {
+  background: var(--blue);
+  color: var(--bg);
+}
+section.center {
+  justify-content: center;
+}
+
+/* Type scale: 120 / 60 / 36 / 30 / 24. */
+.eyebrow {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--blue);
+}
+.title {
+  font-size: 60px;
+  font-weight: 700;
+  letter-spacing: -1.5px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.lead {
+  font-size: 36px;
+  line-height: 1.35;
+  color: var(--soft);
+}
+.body {
+  font-size: 30px;
+  line-height: 1.45;
+  color: var(--soft);
+}
+.small {
+  font-size: 24px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.label {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.heading {
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.big {
+  font-size: 120px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -3px;
+  color: var(--ink);
+}
+
+/* Cards stand on a lip, like the app's answer cards. */
+.card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 24px;
+  box-shadow: 0 6px 0 var(--lip);
+  padding: 32px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card.sky {
+  background: var(--sky);
+  border-color: #cdd6f6;
+  box-shadow: 0 6px 0 #b9c5f0;
+}
+.card.sand {
+  background: var(--sand);
+  border-color: #ecd9bd;
+  box-shadow: 0 6px 0 #dcc29c;
+}
+.row {
+  display: flex;
+  gap: 32px;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.grow {
+  flex: 1;
+}
+
+/* A step number in a blue disc. */
+.step {
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  background: var(--blue);
+  color: var(--bg);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 56px;
+  text-align: center;
+}
+
+/* Placeholders: dashed kraft boxes and brown bracketed text, to be filled with results. */
+.ph {
+  color: var(--kraft-deep);
+  font-weight: 700;
+}
+.ph-box {
+  background: var(--butter);
+  border: 3px dashed var(--kraft-shade);
+  border-radius: 20px;
+  padding: 24px 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+.ph-text {
+  font-size: 26px;
+  line-height: 1.35;
+  color: var(--placeholder);
+}
+.ph-big {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--placeholder);
+}
+
+/* Verdict chips: word always shown with the colour. */
+.verdict {
+  font-size: 28px;
+  font-weight: 700;
+  padding: 10px 28px;
+  border-radius: 40px;
+  background: var(--butter);
+  border: 3px dashed var(--kraft-shade);
+  color: var(--placeholder);
+}
+.chip {
+  font-size: 26px;
+  font-weight: 700;
+  padding: 8px 24px;
+  border-radius: 40px;
+  color: var(--bg);
+}
+.chip.ok {
+  background: var(--ok);
+}
+.chip.mid {
+  background: var(--mid);
+}
+.chip.no {
+  background: var(--no);
+}
+
+/* Phone frames for survey screenshots. */
+.phone {
+  box-sizing: border-box;
+  width: 330px;
+  height: 714px;
+  border: 8px solid var(--ink);
+  border-radius: 48px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.phone-img {
+  width: 314px;
+  height: 698px;
+  object-fit: cover;
+}
+.framed {
+  width: 340px;
+  height: 715px;
+  object-fit: contain;
+}
+
+.tbl {
+  font-size: 26px;
+  color: var(--soft);
+  width: 100%;
+}
+
+/* Footer band. */
+.foot {
+  position: absolute;
+  left: 128px;
+  bottom: 64px;
+  width: 1200px;
+  font-size: 24px;
+  color: var(--muted);
+}
+.pageno {
+  position: absolute;
+  right: 128px;
+  bottom: 64px;
+  width: 200px;
+  text-align: right;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.pageno::after {
+  content: counter(page);
+}
+
+/* Arrival: blocks rise in, staged. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.in {
+  animation: rise 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--i, 0) * 110ms);
+}

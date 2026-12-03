@@ -13,6 +13,7 @@ export default tseslint.config(
       ".node_modules-icloud-old.nosync",
       "src/components/ui",
       "src/components/animate-ui",
+      "pitch",
     ],
   },
   js.configs.recommended,
