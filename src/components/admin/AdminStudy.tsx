@@ -7,8 +7,6 @@ import AdminLoad from "./AdminLoad";
 import { optionLabel, questionLabel } from "./studyWords";
 import { useAdminResource } from "./useAdminResource";
 
-type Cell = number | null;
-
 /** The two questions about the "Wanted nearby" idea, shown together. */
 const WANTED_STEPS = ["wanted-react", "wanted-share"];
 
@@ -22,16 +20,6 @@ const PLACES: Record<StudyReport["pilot"]["places"][number]["place"], string> =
     flat: "Flat or studio",
     elsewhere: "Somewhere else",
   };
-
-/** A count the page works out itself, hidden from 1 to the minimum like the server's. */
-function smallHidden(count: number, minCell: number): Cell {
-  return count > 0 && count < minCell ? null : count;
-}
-
-/** A hidden count reads as "<5", the minimum the server applies. */
-function cellText(count: Cell, minCell: number) {
-  return count === null ? `<${minCell}` : String(count);
-}
 
 function percent(part: number, whole: number) {
   return whole === 0 ? "0%" : `${Math.round((part / whole) * 100)}%`;
@@ -103,9 +91,9 @@ function Days({ report }: { report: StudyReport }) {
         {report.days.map((day) => (
           <tr key={day.day}>
             <th scope="row">{day.day}</th>
-            <td>{cellText(day.total, report.minCell)}</td>
+            <td>{day.total}</td>
             {day.sources.map(({ source, count }) => (
-              <td key={source}>{cellText(count, report.minCell)}</td>
+              <td key={source}>{count}</td>
             ))}
           </tr>
         ))}
@@ -114,21 +102,19 @@ function Days({ report }: { report: StudyReport }) {
   );
 }
 
-/** One labelled bar: its count over the denominator, or "<5" without a bar. */
+/** A labelled bar showing the count over its denominator. */
 function Bar({
   label,
   detail,
   count,
   of,
-  minCell,
 }: {
   label: string;
   detail?: string;
-  count: Cell;
-  of: Cell;
-  minCell: number;
+  count: number;
+  of: number;
 }) {
-  const share = count === null || of === null || of === 0 ? 0 : count / of;
+  const share = of === 0 ? 0 : count / of;
   return (
     <li className="admin-study-bar">
       <span className="admin-study-bar-label">
@@ -136,7 +122,7 @@ function Bar({
         {detail && <code>{detail}</code>}
       </span>
       <span className="admin-study-bar-count">
-        {cellText(count, minCell)} / {cellText(of, minCell)}
+        {count} / {of}
       </span>
       <span className="admin-study-bar-track" aria-hidden="true">
         <span style={{ width: `${share * 100}%` }} />
@@ -155,8 +141,7 @@ function Funnel({ report }: { report: StudyReport }) {
           label={questionLabel(step)}
           detail={step}
           count={reached}
-          of={smallHidden(started, report.minCell)}
-          minCell={report.minCell}
+          of={started}
         />
       ))}
     </ol>
@@ -175,8 +160,7 @@ function DropOff({ report }: { report: StudyReport }) {
           label={questionLabel(step)}
           detail={step}
           count={count}
-          of={smallHidden(left, report.minCell)}
-          minCell={report.minCell}
+          of={left}
         />
       ))}
     </ul>
@@ -217,7 +201,6 @@ function Questions({
                 }
                 count={count}
                 of={answered}
-                minCell={report.minCell}
               />
             ))}
           </ul>
@@ -230,20 +213,13 @@ function Questions({
 /**
  * The pack ladder: of everyone who entered it, how many would pay each price, with the
  * answers the ladder implies. Someone who left or was not sure counts as not yes.
- * Hidden counts stay hidden.
  */
 function PackLadder({ report }: { report: StudyReport }) {
   const { entered, prices } = report.ladder;
   return (
     <ul className="admin-study-bars">
       {prices.map(({ price, yes }) => (
-        <Bar
-          key={price}
-          label={`CHF ${price}: yes`}
-          count={yes}
-          of={entered}
-          minCell={report.minCell}
-        />
+        <Bar key={price} label={`CHF ${price}: yes`} count={yes} of={entered} />
       ))}
     </ul>
   );
@@ -272,7 +248,7 @@ function Texts({ report }: { report: StudyReport }) {
 }
 
 function Pilot({ report }: { report: StudyReport }) {
-  const { pilot, minCell } = report;
+  const { pilot } = report;
   return (
     <>
       <p className="admin-muted">
@@ -294,9 +270,9 @@ function Pilot({ report }: { report: StudyReport }) {
           {pilot.places.map(({ place, sellers, buyers, undecided }) => (
             <tr key={place}>
               <th scope="row">{PLACES[place]}</th>
-              <td>{cellText(sellers, minCell)}</td>
-              <td>{cellText(buyers, minCell)}</td>
-              <td>{cellText(undecided, minCell)}</td>
+              <td>{sellers}</td>
+              <td>{buyers}</td>
+              <td>{undecided}</td>
             </tr>
           ))}
         </tbody>
@@ -381,12 +357,10 @@ function Report({
         <Pilot report={report} />
       </Panel>
       <p className="admin-footnote">
-        Counts from 1 to {report.minCell - 1} show as “&lt;{report.minCell}”, so
-        a small group can’t be singled out. Each bar shows a count out of the
-        people who answered. People can choose several answers on a
-        multiple-choice question. Each pricing rank counts one preference per
-        person. Email forms are counted separately for the selected wording
-        version.
+        Question bars show a count out of the people who answered. People can
+        choose several answers on a multiple-choice question. Each pricing rank
+        counts one preference per person. Email forms are counted separately for
+        the selected wording version.
       </p>
     </div>
   );
