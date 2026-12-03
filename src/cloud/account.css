@@ -942,6 +942,29 @@
 .demo-accounts .settings-row-icon {
   font-weight: 700;
 }
+.account-auth-passkey {
+  margin-top: 12px;
+}
+.account-passkeys {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.account-passkeys li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.account-passkeys li > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
 .account-auth-hint,
 .account-auth-field-error,
 .account-auth-rule {

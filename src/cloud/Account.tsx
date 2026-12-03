@@ -13,6 +13,7 @@ import { LogOut } from "@/components/icons";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 import { fail } from "./client";
 import AccountApiKeys from "./AccountApiKeys";
+import AccountPasskeys from "./AccountPasskeys";
 import { accountExport } from "./accountExport";
 
 export type AccountSection =
@@ -534,6 +535,7 @@ export default function Account({
               Sign out other devices
             </Button>
           </form>
+          {section === "security" && <AccountPasskeys client={client} />}
           <section hidden={section !== "privacy"}>
             <h2>Pako in Messages</h2>
             {pakoSetting}

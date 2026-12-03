@@ -6,6 +6,7 @@ import type { PakoMood } from "../components/onboarding/storyTypes";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
 import { fail } from "./client";
+import { passkeyFailure, passkeysSupported } from "./passkeys";
 import DemoAccounts from "./DemoAccounts";
 import { demoLinkCode } from "./demoLogin";
 import {
@@ -362,6 +363,20 @@ function AccountForm({
     }
   }
 
+  async function signInWithPasskey() {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    const { error: failure } = await client.auth.signInWithPasskey();
+    setBusy(false);
+    if (failure) {
+      console.error(failure);
+      setError(passkeyFailure(failure, "sign-in"));
+      return;
+    }
+    onSignedIn();
+  }
+
   async function submit() {
     if (mode === "password" && password !== confirmation) {
       setError("The passwords don't match.");
@@ -445,6 +460,15 @@ function AccountForm({
           {busy ? BUSY_LABELS[mode] : SUBMIT_LABELS[mode]}
         </Button>
       </form>
+      {mode === "login" && passkeysSupported() && (
+        <Button
+          className="button secondary full account-auth-passkey"
+          disabled={busy}
+          onClick={() => void signInWithPasskey()}
+        >
+          Sign in with a passkey
+        </Button>
+      )}
       <FormError text={error} />
       {notice && (
         <p className="account-auth-notice" role="status">
