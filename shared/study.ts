@@ -217,6 +217,11 @@ export const studyPilotSchema = z
 /** Removes the session with its answers and events. Removing it twice changes nothing. */
 export const studyWithdrawalSchema = z.strictObject({ session });
 
+export const STUDY_MOVE_OUT_STEPS = [
+  "move-out-deadline",
+  "move-out-friction",
+] as const;
+
 /**
  * The v3 core screens in their order, conditional ones included. The results page reads
  * its funnel along this list; the client's script test keeps the two in step.
@@ -224,6 +229,7 @@ export const studyWithdrawalSchema = z.strictObject({ session });
 export const STUDY_V3_CORE_SCREENS = [
   "part-last-time",
   "furniture-difficulties",
+  ...STUDY_MOVE_OUT_STEPS,
   "last-role",
   "last-item",
   "last-occasion",

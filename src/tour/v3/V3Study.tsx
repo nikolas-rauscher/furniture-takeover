@@ -15,7 +15,7 @@ import {
   watchFinished,
   type V3Progress,
 } from "./v3Progress";
-import { V3_STEPS, V3_VERSION } from "./v3Script";
+import { V3_RESUMABLE_VERSIONS, V3_STEPS, V3_VERSION } from "./v3Script";
 import { FinishedNotice } from "../study/StudyNotice";
 import { Button } from "@/components/ui/button";
 import StudyShell from "../study/StudyShell";
@@ -223,7 +223,11 @@ function V3Attempt({
     return (
       <FinishedNotice
         version={finished.progress.version}
-        onEdit={finished.progress.version === V3_VERSION ? edit : undefined}
+        onEdit={
+          V3_RESUMABLE_VERSIONS.includes(finished.progress.version)
+            ? edit
+            : undefined
+        }
         onHistory={openHistory}
         onRestart={restart}
       />

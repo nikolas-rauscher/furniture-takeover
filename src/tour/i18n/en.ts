@@ -507,6 +507,28 @@ export const EN = {
           unsure: "I'm not sure",
         },
       },
+      "move-out-deadline": {
+        question:
+          "Have you ever moved out of a home and needed to get rid of furniture on a deadline?",
+        options: {
+          struggled: "Yes, and I struggled to pass it on",
+          easy: "Yes, and I managed to sell or give it away easily",
+          never: "No, I've never been in this situation",
+        },
+      },
+      "move-out-friction": {
+        question:
+          "What was the main reason it was hard to sell or pass on your furniture in time?",
+        options: {
+          listing:
+            "Current marketplaces are too slow or complicated to list items",
+          "buyers-messages":
+            "Too much time wasted with unreliable buyers or messages",
+          transport: "Lack of transport or logistics support",
+          time: "I didn't have enough time before moving out",
+          other: "Other",
+        },
+      },
       "last-item": {
         question: "What was it?",
         options: {

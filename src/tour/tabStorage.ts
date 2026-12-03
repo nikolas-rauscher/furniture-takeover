@@ -23,19 +23,20 @@ export type Resumed<Kept> = { stored: Kept | null; updated: boolean };
 
 /**
  * The progress kept under `key`, to continue after a reload: only from the same link and
- * only in the same wording version, so a session never runs across two versions. Progress
- * of another version is set aside for a new session to replace, and `updated` says so.
+ * only when this build can still show its wording. Progress from an unsupported version
+ * is set aside for a new session to replace, and `updated` says so.
  */
 export function resumeFromTab<Kept extends KeptProgress>(
   key: string,
   source: string,
-  version: string,
+  ...versions: [string, ...string[]]
 ): Resumed<Kept> {
   const raw = tabStorage()?.getItem(key);
   if (!raw) return { stored: null, updated: false };
   const kept = JSON.parse(raw) as Kept;
   // A link from another channel starts a session of its own.
   if (kept.progress.source !== source) return { stored: null, updated: false };
-  if (kept.progress.version !== version) return { stored: null, updated: true };
+  if (!versions.includes(kept.progress.version))
+    return { stored: null, updated: true };
   return { stored: kept, updated: false };
 }

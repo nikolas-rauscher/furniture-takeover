@@ -5,7 +5,7 @@ import type {
   StudyStart,
 } from "../../../shared/study.ts";
 import { resumeFromTab, tabStorage, type Resumed } from "../tabStorage.ts";
-import { V3_VERSION } from "./v3Script.ts";
+import { V3_RESUMABLE_VERSIONS } from "./v3Script.ts";
 
 export type V3Answer = {
   chosen: string[];
@@ -57,7 +57,11 @@ const ENTRY_PREFIX = `${FINISHED_KEY}:`;
 const REMOVED = "removed";
 
 export function loadV3(source: string): Resumed<StoredV3> {
-  const resumed = resumeFromTab<StoredV3>(STORAGE_KEY, source, V3_VERSION);
+  const resumed = resumeFromTab<StoredV3>(
+    STORAGE_KEY,
+    source,
+    ...V3_RESUMABLE_VERSIONS,
+  );
   return resumed.stored && wasRemoved(resumed.stored.progress.session)
     ? { stored: null, updated: false }
     : resumed;

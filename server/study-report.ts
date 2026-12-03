@@ -6,6 +6,7 @@ import {
   STUDY_BUYING_ROLES,
   STUDY_PILOT_ROLES,
   STUDY_SELLING_ROLES,
+  STUDY_MOVE_OUT_STEPS,
   STUDY_V3_CORE_SCREENS,
   type StudyReport,
 } from "../shared/study.ts";
@@ -109,12 +110,12 @@ function coreScreens(
   version: string | null,
   reached: ReadonlyMap<string, number>,
 ): readonly string[] {
-  const screens = STUDY_V3_CORE_SCREENS.filter(
-    (step) =>
-      step !== "furniture-difficulties" ||
-      version === "v4-4" ||
-      reached.has(step),
-  );
+  if (version === "v4-5") return STUDY_V3_CORE_SCREENS;
+  const screens = STUDY_V3_CORE_SCREENS.filter((step) => {
+    if (reached.has(step)) return true;
+    if (STUDY_MOVE_OUT_STEPS.some((id) => id === step)) return false;
+    return step !== "furniture-difficulties" || version === "v4-4";
+  });
   if (version !== "v4-2") return screens;
   return screens
     .filter((step) => step !== "max-distance")
