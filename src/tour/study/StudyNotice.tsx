@@ -10,17 +10,16 @@ import type { TourText } from "../i18n/en";
 import { sendPilot } from "../studyApi";
 import PilotContact from "../v3/PilotForm";
 import { PILOT_KEY } from "../v3/v3Progress";
+import StudyEndLinks from "./StudyEndLinks";
 import { useRecorder } from "./useRecorder";
 
 export function FinishedNotice({
   version,
-  onShowPitch,
   onEdit,
   onHistory,
   onRestart,
 }: {
   version: string;
-  onShowPitch: () => void;
   onEdit?: () => void;
   onHistory: () => void;
   onRestart: () => void;
@@ -35,13 +34,13 @@ export function FinishedNotice({
   return (
     <StudyNotice
       kind="done-before"
-      onShowPitch={onShowPitch}
       action={
         <Button className="button primary large" onClick={onRestart}>
           {v3.history.again}
         </Button>
       }
     >
+      <StudyEndLinks />
       <div className="tour-share-actions">
         <Button className="button secondary" onClick={onHistory}>
           {v3.history.title}
@@ -88,7 +87,7 @@ export default function StudyNotice({
   kind: NoticeKind;
   action?: ReactNode;
   children?: ReactNode;
-  onShowPitch: () => void;
+  onShowPitch?: () => void;
   onRetry?: () => void;
 }) {
   const { notices, common } = useTourText();
@@ -127,7 +126,7 @@ export default function StudyNotice({
               {common.tryAgain}
             </Button>
           )}
-          {kind !== "loading" && (
+          {kind !== "loading" && onShowPitch && (
             <Button
               className={`button large ${onRetry || action ? "quiet" : "primary"}`}
               onClick={onShowPitch}

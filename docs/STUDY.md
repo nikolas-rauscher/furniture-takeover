@@ -2,7 +2,7 @@
 
 The tour page (`/tour`) has two uses. Without a tag it is the pitch: a hero and a short tour of takeover, and nothing is recorded. With a tag (`/tour?s=<channel>`) it is the study, described here. `/tour?s=<channel>&v=1` runs version 1 ([STUDY-v1.md](STUDY-v1.md)) unchanged, so both versions can be compared. Every session stores its questionnaire (`survey`), its wording version and its language.
 
-This file is the protocol of survey version 4, wording version `v4-3`. In code and in the database it still runs as questionnaire `v3` (`survey = 'v3'`); only the wording version tells v3 and v4 sessions apart. The script in `src/tour/v3/` follows this file, in English, French and German with equivalent meaning; the English wording below is the live reference. The app screens inside the phone stay in English. The decision rules are frozen before launch (see [Pre-registration](#pre-registration)).
+This file is the protocol of survey version 4, wording version `v4-4`. In code and in the database it still runs as questionnaire `v3` (`survey = 'v3'`); only the wording version tells v3 and v4 sessions apart. The script in `src/tour/v3/` follows this file, in English, French and German with equivalent meaning; the English wording below is the live reference. The app screens inside the phone stay in English. The decision rules are frozen before launch (see [Pre-registration](#pre-registration)).
 
 Setting: a course project (CS-500). Prices are hypothetical; nothing is launched, sold or booked.
 
@@ -19,6 +19,11 @@ Five hypotheses, one per research question (H1 = RQ1, and so on). Each is read o
 | H5  | Some students would pay for Pako's help.                                                                                                      | `wtp-monthly`, `pay-model`, `pay-for`                                                                               | Descriptive only; no threshold. Reported: median and distribution of `wtp-monthly` by side, plan ranks and pricing ideas, what people would pay for | –                                                                | –                                       |
 
 What the survey measures: stated answers, plus behaviour-like tasks in the practice chat (`draft`, `draft-day`). Stated intentions overstate what people later do, especially for prices and for answering a request; the chat task is closer to behaviour but has no real stakes, no real person and no time pressure. So the results can rank problems and options and rule ideas out; they cannot show adoption, real willingness to pay or how carefully people check drafts in real use.
+
+## Changed in v4-4
+
+- The first question records whether people have had trouble finding or passing on used furniture before they see the product scenes. The answer is descriptive and does not change the H1 decision rule or the path through the survey.
+- The completion screens link to the public search demo (`/tour?scene=find`) and the pitch page (`/tour`). Both open in a new tab.
 
 ## Changed in v4-3
 
@@ -98,7 +103,7 @@ Each QR code encodes the full `/tour?s=<tag>` link of the deployment.
 
 Invitation (chat): "Hi all, we're EPFL students building takeover, an app for passing on used stuff around campus. Could you do our {measured}-minute phone survey? No sign-in, everyone welcome, also if you've never bought or sold anything used. {link}". For `moodle-peer`: "The app demo is directly via 'Just show me the app'."
 
-`{measured}` is 9 (`V3_MINUTES`), an estimate for 32 screens before the end on the longest path, until the pretest measures the median time from start to the end screen; it is then rounded up.
+`{measured}` is 9 (`V3_MINUTES`), an estimate for 33 screens before the end on the longest path, until the pretest measures the median time from start to the end screen; it is then rounded up.
 
 ## Script
 
@@ -118,7 +123,9 @@ Folded toggle "What we save": "We save your answers and record which screens you
 
 ### Part 1 of 4: Your experience (H1)
 
-The last attempt only. `part-last-time`. Pako: "First, a few questions about your own experience." Card: "Part 1 of 4" · Your experience · "There are no right or wrong answers."
+Pako: "First, a few questions about your own experience." Card: "Part 1 of 4" · Your experience · "There are no right or wrong answers."
+
+The first question asks everyone, "Have you ever had trouble finding or passing on used furniture?" The `furniture-difficulties` step records one of `yes`, `no`, `never-tried` and `unsure`. The rest of the part asks about the latest attempt with any used item.
 
 | Id               | Shown to                             | Pako's context                                                                                                                | Question                                                         | Options                                                                                                                                                                     |
 | ---------------- | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -398,6 +405,8 @@ Every block: k of n with the denominator named, the range, the rule and its outc
 ## Results page
 
 Admins see the counts in the app under Admin → Study, read through `GET /api/study/report`. In account mode the server passes the signed-in user to `study_report_rows`, which refuses anyone not in `public.admins`; the server calls it with its service key. In the local demo the admin area opens in developer mode, as the rest of it does.
+
+In **Answers per question** for `v4-4`, `furniture-difficulties` reports the count of each answer. For a share among people who have tried and can say whether they had trouble, divide `yes` by `yes` plus `no`. Keep `never-tried` and `unsure` visible as separate counts.
 
 The page shows one wording version at a time, the newest first: sessions per UTC day and channel, how many sessions reached each screen of the survey (the part screens included), the last screen of those who left before the end, counts per option over the participants who answered (skips excluded), counts by rank for the five pricing cards, typed answers sorted alphabetically without session ids (replies sent as Pako drafted them are left out), and the forms at the end of the same wording version: each of the four ticks, and those who want to try takeover early per place, as sellers (sell or give away), buyers (buy or get for free) and undecided (not sure yet); one form may count on both sides. Any breakdown count from 1 to 4 shows as "<5". Older wording versions keep their pack ladder panel. Rule outcomes come from the queries below.
 

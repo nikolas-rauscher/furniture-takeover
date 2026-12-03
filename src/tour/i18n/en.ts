@@ -15,6 +15,8 @@ export const EN = {
     send: "Send",
     tryAgain: "Try again",
     openApp: "Open takeover",
+    tryDemo: "Try the demo",
+    openPitch: "View the pitch page",
     rank: (place: number) => `rank ${place}`,
     textCount: (count: number, max: number) => `${count} of ${max} characters`,
     optional: "Your answer (optional)",
@@ -493,6 +495,16 @@ export const EN = {
           selling: "Sell something",
           "giving-away": "Give something away",
           none: "I've never tried any of these",
+        },
+      },
+      "furniture-difficulties": {
+        question:
+          "Have you ever had trouble finding or passing on used furniture?",
+        options: {
+          yes: "Yes",
+          no: "No, I haven't had any trouble",
+          "never-tried": "I've never tried",
+          unsure: "I'm not sure",
         },
       },
       "last-item": {

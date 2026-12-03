@@ -19,6 +19,8 @@ export const DE: TourText = {
     send: "Senden",
     tryAgain: "Nochmals versuchen",
     openApp: "takeover öffnen",
+    tryDemo: "Demo ausprobieren",
+    openPitch: "Pitch-Seite ansehen",
     rank: (place) => `Platz ${place}`,
     textCount: (count, max) => `${count} von ${max} Zeichen`,
     optional: "Deine Antwort (optional)",
@@ -505,6 +507,16 @@ export const DE: TourText = {
           selling: "Etwas verkaufen",
           "giving-away": "Etwas verschenken",
           none: "Das habe ich noch nie versucht",
+        },
+      },
+      "furniture-difficulties": {
+        question:
+          "Hattest du schon einmal Schwierigkeiten, gebrauchte Möbel zu finden oder weiterzugeben?",
+        options: {
+          yes: "Ja",
+          no: "Nein, ich hatte dabei keine Schwierigkeiten",
+          "never-tried": "Ich habe es noch nie versucht",
+          unsure: "Ich bin mir nicht sicher",
         },
       },
       "last-item": {

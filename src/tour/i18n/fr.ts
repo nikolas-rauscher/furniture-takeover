@@ -20,6 +20,8 @@ export const FR: TourText = {
     send: "Envoyer",
     tryAgain: "Réessayer",
     openApp: "Ouvrir takeover",
+    tryDemo: "Essayer la démo",
+    openPitch: "Voir la présentation",
     rank: (place) => `rang ${place}`,
     textCount: (count, max) => `${count} sur ${max} caractères`,
     optional: "Ta réponse (facultatif)",
@@ -507,6 +509,16 @@ export const FR: TourText = {
           selling: "Vendre quelque chose",
           "giving-away": "Donner quelque chose",
           none: "Je n’ai jamais essayé",
+        },
+      },
+      "furniture-difficulties": {
+        question:
+          "As-tu déjà eu du mal à trouver des meubles d’occasion ou à t’en séparer en les vendant ou en les donnant\u202f?",
+        options: {
+          yes: "Oui",
+          no: "Non, je n’ai pas eu de difficulté",
+          "never-tried": "Je n’ai jamais essayé",
+          unsure: "Je ne sais pas trop",
         },
       },
       "last-item": {

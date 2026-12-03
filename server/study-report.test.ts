@@ -62,6 +62,42 @@ test("the newest version is counted unless another is asked for", () => {
   assert.equal(buildStudyReport(rows(), null).version, null);
 });
 
+test("furniture difficulties are counted separately from never having tried", () => {
+  const step = "furniture-difficulties";
+  const version = "v4-4";
+  const currentAnswer = (option: string) => ({
+    version,
+    step,
+    chosen: [option],
+    text: "",
+  });
+  const data = rows({
+    sessions: [
+      session({ version: "v4-3" }),
+      ...times(10, () => session({ version, shown: [step] })),
+    ],
+    answers: [
+      ...times(5, () => currentAnswer("yes")),
+      ...times(5, () => currentAnswer("never-tried")),
+    ],
+  });
+  const report = buildStudyReport(data, version);
+  assert.deepEqual(report.questions, [
+    {
+      step,
+      answered: 10,
+      options: [
+        { option: "never-tried", count: 5 },
+        { option: "yes", count: 5 },
+      ],
+    },
+  ]);
+  assert.deepEqual(report.funnel[1], { step, reached: 10 });
+  assert.ok(
+    !buildStudyReport(data, "v4-3").funnel.some((row) => row.step === step),
+  );
+});
+
 test("questions count chosen options over the participants who answered", () => {
   const answer = (step: string, chosen: string[], text = "") => ({
     version: "v3-2",

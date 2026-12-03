@@ -9,7 +9,7 @@ import type { TourText } from "../i18n/en.ts";
 import type { StepCondition } from "../stepConditions.ts";
 
 /** Raised whenever a question, an option or its wording changes. */
-export const V3_VERSION = "v4-3";
+export const V3_VERSION = "v4-4";
 /** The time the start screen and the share text name, rounded up from the core's estimate. */
 export const V3_MINUTES = 9;
 
@@ -196,6 +196,10 @@ export function offeredOptions(
 
 export const V3_STEPS: readonly V3Step[] = [
   { kind: "part", id: "part-last-time", section: "last-time" },
+  choice("furniture-difficulties", ["yes", "no", "never-tried", "unsure"], {
+    section: "last-time",
+    compact: true,
+  }),
   choice(
     "last-role",
     ["buying", "getting-free", "selling", "giving-away", "none"],

@@ -224,7 +224,6 @@ function V3Attempt({
       <FinishedNotice
         version={finished.progress.version}
         onEdit={finished.progress.version === V3_VERSION ? edit : undefined}
-        onShowPitch={onShowPitch}
         onHistory={openHistory}
         onRestart={restart}
       />

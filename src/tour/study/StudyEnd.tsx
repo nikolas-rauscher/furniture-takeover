@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useTourText } from "../i18n/TourLanguage";
 import type { SaveState } from "../saveQueue";
+import StudyEndLinks from "./StudyEndLinks";
 
 const SHARE_TAG = "friend";
 
@@ -59,6 +60,7 @@ export function StudyEndContent({
       <div role="status">
         <SaveStatus save={save} onRetry={onRetry} />
       </div>
+      <StudyEndLinks />
       <p className="tour-save" role="status">
         {share.status === "copied" && end.copied}
         {share.status === "failed" && (

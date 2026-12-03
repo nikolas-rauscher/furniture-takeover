@@ -223,6 +223,7 @@ export const studyWithdrawalSchema = z.strictObject({ session });
  */
 export const STUDY_V3_CORE_SCREENS = [
   "part-last-time",
+  "furniture-difficulties",
   "last-role",
   "last-item",
   "last-occasion",

@@ -121,15 +121,24 @@ test("transport is asked only where something changed hands or still might", () 
   assert.ok(!after("no").includes("last-transport"));
 });
 
-test("the survey has 31 screens before the end after an attempt and 24 without when the release question has no answer", () => {
+test("the survey has 32 screens before the end after an attempt and 25 without when the release question has no answer", () => {
   const core = (answers: V3Progress["answers"]) => {
     const shown = ids(answers);
     return shown.slice(0, shown.indexOf("end")).length;
   };
   const idle = { "idle-items": answer("1-3"), "last-outcome": answer("yes") };
-  assert.equal(core({ ...idle, "last-role": answer("buying") }), 31);
-  assert.equal(core({ ...idle, "last-role": answer("none") }), 24);
-  assert.equal(core({ "idle-items": answer("none") }), 23);
+  assert.equal(core({ ...idle, "last-role": answer("buying") }), 32);
+  assert.equal(core({ ...idle, "last-role": answer("none") }), 25);
+  assert.equal(core({ "idle-items": answer("none") }), 24);
+});
+
+test("all four furniture experience answers lead into the existing last-attempt questions", () => {
+  const step = choiceStep("furniture-difficulties");
+  assert.deepEqual(step.options, ["yes", "no", "never-tried", "unsure"]);
+  for (const option of step.options) {
+    const answers = { [step.id]: answer(option) };
+    assert.equal(nextV3(answers, step.id).id, "last-role");
+  }
 });
 
 test("the steps follow the spec: personal parts first, then one story, then price and about you", () => {
@@ -141,6 +150,7 @@ test("the steps follow the spec: personal parts first, then one story, then pric
   });
   assert.deepEqual(core.slice(0, core.indexOf("part-home")), [
     "part-last-time",
+    "furniture-difficulties",
     "last-role",
     "last-item",
     "last-occasion",
@@ -536,17 +546,18 @@ test("every way of paying is a card with its price and the same two facts, in ev
 test("the current part fills over its longest path, from at least 0.15; finished parts are full", () => {
   const fill = (answers: V3Progress["answers"], id: string) =>
     sectionFill(answers, v3StepById(id));
-  // Part 1 counts the whole tried path from the start: the part screen and eight questions.
+  // Part 1 counts the whole tried path from the start: the part screen and nine questions.
   assert.equal(fill({}, "part-last-time"), MIN_SECTION_FILL);
-  assert.equal(fill({}, "last-role"), MIN_SECTION_FILL);
-  assert.equal(fill({}, "last-item"), 2 / 9);
+  assert.equal(fill({}, "furniture-difficulties"), MIN_SECTION_FILL);
+  assert.equal(fill({}, "last-role"), 2 / 10);
+  assert.equal(fill({}, "last-item"), 3 / 10);
   const buying = { "last-role": answer("buying") };
-  assert.equal(fill(buying, "last-messages"), 8 / 9);
+  assert.equal(fill(buying, "last-messages"), 9 / 10);
   // A failed attempt skips transport, so the steps after it move forward, not back.
   const failed = { ...buying, "last-outcome": answer("no") };
-  assert.equal(fill(buying, "last-outcome"), 5 / 9);
-  assert.equal(fill(buying, "last-trouble"), 6 / 9);
-  assert.equal(fill(failed, "last-trouble"), 6 / 8);
+  assert.equal(fill(buying, "last-outcome"), 6 / 10);
+  assert.equal(fill(buying, "last-trouble"), 7 / 10);
+  assert.equal(fill(failed, "last-trouble"), 7 / 9);
   // Part 2 counts the release question and the reasons until an answer rules them out.
   assert.equal(fill({}, "idle-items"), 2 / 7);
   assert.equal(fill({ "idle-items": answer("none") }, "seeking"), 3 / 5);
@@ -824,7 +835,7 @@ test("reopening a completed survey keeps the session, ranks, first choices and p
   const reopened = reopenFinished(saved);
   storeV3(reopened);
   assert.deepEqual(loadV3(progress.source).stored, reopened);
-  assert.equal(reopened.progress.stepId, "last-role");
+  assert.equal(reopened.progress.stepId, "furniture-difficulties");
   assert.equal(reopened.progress.session, completed.session);
   assert.deepEqual(reopened.progress.answers, completed.answers);
   assert.equal(reopened.progress.events.at(-1)?.seq, completed.events.length);

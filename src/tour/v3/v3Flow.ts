@@ -284,12 +284,13 @@ export function reopenFinished(stored: StoredV3): StoredV3 {
   const { progress } = stored;
   if (progress.version !== V3_VERSION)
     throw new Error("This wording version cannot be reopened.");
+  const firstQuestion = nextV3(progress.answers, V3_STEPS[0].id).id;
   return {
     ...stored,
     progress: withEvent(
-      { ...progress, editPass: progress.editPass + 1, stepId: "last-role" },
+      { ...progress, editPass: progress.editPass + 1, stepId: firstQuestion },
       "shown",
-      "last-role",
+      firstQuestion,
     ),
   };
 }
