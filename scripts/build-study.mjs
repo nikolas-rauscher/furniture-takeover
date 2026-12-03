@@ -19,7 +19,7 @@ await build({
     rollupOptions: { input: resolve("tour.html") },
   },
 });
-await writeFile(resolve(output, "_redirects"), "/ /tour 302\n");
+await writeFile(resolve(output, "_redirects"), "/ /tour?s=survey 302\n");
 await writeFile(
   resolve(output, "_headers"),
   [
