@@ -9,10 +9,10 @@ import { V3_SECTIONS, type V3Step } from "./v3Script";
  * current one fills with the steps done in it, the rest wait empty.
  */
 export default function SectionStrip({
-  answers,
+  progress,
   step,
 }: {
-  answers: V3Progress["answers"];
+  progress: Pick<V3Progress, "answers" | "version">;
   step: V3Step;
 }) {
   const { v3 } = useTourText();
@@ -28,7 +28,7 @@ export default function SectionStrip({
             state === "done"
               ? 1
               : state === "current"
-                ? sectionFill(answers, step)
+                ? sectionFill(progress.answers, step, progress.version)
                 : 0;
           return (
             <li

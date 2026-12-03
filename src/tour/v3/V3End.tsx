@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useTourText } from "../i18n/TourLanguage";
 import { SaveStatus } from "../study/StudyEnd";
+import StudyEndLinks from "../study/StudyEndLinks";
 import PilotContact from "./PilotForm";
 import { PILOT_KEY } from "./v3Progress";
 import QrCode from "./QrCode";
@@ -117,6 +118,7 @@ export default function V3End({ context }: { context: StepContext }) {
       <div role="status">
         <EndSaveStatus context={context} />
       </div>
+      <StudyEndLinks />
       <PilotContact
         version={context.progress.version}
         submitted={sent}
@@ -131,7 +133,7 @@ export default function V3End({ context }: { context: StepContext }) {
         {v3.history.title}
       </Button>
       <Button
-        className="button primary"
+        className="button secondary"
         onClick={context.onRestart}
         disabled={context.save.unsaved.length > 0}
       >

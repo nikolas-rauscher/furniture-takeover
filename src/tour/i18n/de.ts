@@ -19,6 +19,8 @@ export const DE: TourText = {
     send: "Senden",
     tryAgain: "Nochmals versuchen",
     openApp: "takeover öffnen",
+    tryDemo: "Demo ausprobieren",
+    openPitch: "Pitch-Seite ansehen",
     rank: (place) => `Platz ${place}`,
     textCount: (count, max) => `${count} von ${max} Zeichen`,
     optional: "Deine Antwort (optional)",
@@ -505,6 +507,38 @@ export const DE: TourText = {
           selling: "Etwas verkaufen",
           "giving-away": "Etwas verschenken",
           none: "Das habe ich noch nie versucht",
+        },
+      },
+      "furniture-difficulties": {
+        question:
+          "Hattest du schon einmal Schwierigkeiten, gebrauchte Möbel zu finden oder weiterzugeben?",
+        options: {
+          yes: "Ja",
+          no: "Nein, ich hatte dabei keine Schwierigkeiten",
+          "never-tried": "Ich habe es noch nie versucht",
+          unsure: "Ich bin mir nicht sicher",
+        },
+      },
+      "move-out-deadline": {
+        question:
+          "Bist du schon einmal ausgezogen und musstest deine Möbel bis zu einem festen Termin loswerden?",
+        options: {
+          struggled: "Ja, und es war schwierig, sie weiterzugeben",
+          easy: "Ja, und ich konnte sie problemlos verkaufen oder verschenken",
+          never: "Nein, ich war noch nie in dieser Situation",
+        },
+      },
+      "move-out-friction": {
+        question:
+          "Was war der Hauptgrund dafür, dass es schwierig war, deine Möbel rechtzeitig zu verkaufen oder weiterzugeben?",
+        options: {
+          listing:
+            "Auf den bestehenden Plattformen dauert das Einstellen zu lange oder ist zu kompliziert",
+          "buyers-messages":
+            "Unzuverlässige Interessenten oder Nachrichten haben zu viel Zeit gekostet",
+          transport: "Es fehlte Hilfe beim Transport oder bei der Organisation",
+          time: "Mir blieb vor dem Auszug zu wenig Zeit",
+          other: "Sonstiges",
         },
       },
       "last-item": {

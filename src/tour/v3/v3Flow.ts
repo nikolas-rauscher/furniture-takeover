@@ -5,6 +5,8 @@ import type { StoredV3, V3Answer, V3Progress } from "./v3Progress.ts";
 import {
   answerIds,
   offeredOptions,
+  stepsForV3Version,
+  V3_RESUMABLE_VERSIONS,
   V3_VERSION,
   V3_SECTIONS,
   V3_STEPS,
@@ -23,9 +25,12 @@ type AnswerSheet = V3Progress["answers"];
  * The steps that pass `keeps`, in order. A step that depends on an earlier one goes with
  * it, so an answer left on a step off the path decides nothing.
  */
-function stepsAlong(keeps: (step: V3Step) => boolean): V3Step[] {
+function stepsAlong(
+  version: string,
+  keeps: (step: V3Step) => boolean,
+): V3Step[] {
   const along: V3Step[] = [];
-  for (const step of V3_STEPS) {
+  for (const step of stepsForV3Version(version)) {
     const dependsOn = step.when?.step;
     const reachable =
       dependsOn === undefined || along.some(({ id }) => id === dependsOn);
@@ -35,8 +40,10 @@ function stepsAlong(keeps: (step: V3Step) => boolean): V3Step[] {
 }
 
 /** The steps this participant sees, given their answers so far. */
-export const visibleV3Steps = (answers: AnswerSheet): V3Step[] =>
-  stepsAlong((step) => isShown(step, answers));
+export const visibleV3Steps = (
+  answers: AnswerSheet,
+  version = V3_VERSION,
+): V3Step[] => stepsAlong(version, (step) => isShown(step, answers));
 
 /**
  * The options a stored answer was given among, where earlier answers decide them, such
@@ -76,8 +83,8 @@ export function withoutAnswersOffPath(
   const emptied = {
     ...emptiedByOffer(before, after.answers),
     ...emptiedOffPath(
-      visibleV3Steps(before),
-      visibleV3Steps(after.answers),
+      visibleV3Steps(before, after.version),
+      visibleV3Steps(after.answers, after.version),
       answerIds,
       after.answers,
     ),
@@ -98,13 +105,18 @@ export function v3StepById(id: string): V3Step {
   return step;
 }
 
-export const nextV3 = (answers: AnswerSheet, id: string) =>
-  neighbourStep(visibleV3Steps(answers), id, 1);
-const previousV3 = (answers: AnswerSheet, id: string) =>
-  neighbourStep(visibleV3Steps(answers), id, -1);
+export const nextV3 = (
+  answers: AnswerSheet,
+  id: string,
+  version = V3_VERSION,
+) => neighbourStep(visibleV3Steps(answers, version), id, 1);
 
 export const backTarget = (progress: V3Progress): V3Step =>
-  previousV3(progress.answers, progress.stepId);
+  neighbourStep(
+    visibleV3Steps(progress.answers, progress.version),
+    progress.stepId,
+    -1,
+  );
 
 /** Back is offered except before the first screen and once the answers are saved. */
 export function canGoBack(steps: readonly V3Step[], step: V3Step): boolean {
@@ -257,8 +269,8 @@ export const MIN_SECTION_FILL = 0.15;
  * Steps that may still come: a conditional step counts until the answer it depends on
  * rules it out. So the strip counts the longest path, and an answer can only shorten it.
  */
-function possibleSteps(answers: AnswerSheet): V3Step[] {
-  return stepsAlong((step) => {
+function possibleSteps(answers: AnswerSheet, version: string): V3Step[] {
+  return stepsAlong(version, (step) => {
     if (!step.when) return true;
     const decided = (answers[step.when.step]?.chosen.length ?? 0) > 0;
     return !decided || isShown(step, answers);
@@ -270,8 +282,12 @@ function possibleSteps(answers: AnswerSheet): V3Step[] {
  * before this one, at least the minimum. As answers only rule steps out, the bar never
  * goes back on the way forward; never having tried skips part 1's rest at once.
  */
-export function sectionFill(answers: AnswerSheet, step: V3Step): number {
-  const inSection = possibleSteps(answers).filter(
+export function sectionFill(
+  answers: AnswerSheet,
+  step: V3Step,
+  version = V3_VERSION,
+): number {
+  const inSection = possibleSteps(answers, version).filter(
     (candidate) => candidate.section === step.section,
   );
   const done = inSection.findIndex((candidate) => candidate.id === step.id);
@@ -282,14 +298,19 @@ export function sectionFill(answers: AnswerSheet, step: V3Step): number {
 /** Return to the first question, keeping the session, answer revisions and pending writes. */
 export function reopenFinished(stored: StoredV3): StoredV3 {
   const { progress } = stored;
-  if (progress.version !== V3_VERSION)
+  if (!V3_RESUMABLE_VERSIONS.includes(progress.version))
     throw new Error("This wording version cannot be reopened.");
+  const firstQuestion = nextV3(
+    progress.answers,
+    V3_STEPS[0].id,
+    progress.version,
+  ).id;
   return {
     ...stored,
     progress: withEvent(
-      { ...progress, editPass: progress.editPass + 1, stepId: "last-role" },
+      { ...progress, editPass: progress.editPass + 1, stepId: firstQuestion },
       "shown",
-      "last-role",
+      firstQuestion,
     ),
   };
 }

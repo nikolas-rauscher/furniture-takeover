@@ -121,15 +121,65 @@ test("transport is asked only where something changed hands or still might", () 
   assert.ok(!after("no").includes("last-transport"));
 });
 
-test("the survey has 31 screens before the end after an attempt and 24 without when the release question has no answer", () => {
+test("the survey has 33 screens after an attempt and 26 without when the move-out follow-up is skipped", () => {
   const core = (answers: V3Progress["answers"]) => {
     const shown = ids(answers);
     return shown.slice(0, shown.indexOf("end")).length;
   };
   const idle = { "idle-items": answer("1-3"), "last-outcome": answer("yes") };
-  assert.equal(core({ ...idle, "last-role": answer("buying") }), 31);
-  assert.equal(core({ ...idle, "last-role": answer("none") }), 24);
-  assert.equal(core({ "idle-items": answer("none") }), 23);
+  assert.equal(core({ ...idle, "last-role": answer("buying") }), 33);
+  assert.equal(core({ ...idle, "last-role": answer("none") }), 26);
+  assert.equal(core({ "idle-items": answer("none") }), 25);
+  assert.equal(
+    core({
+      ...idle,
+      "last-role": answer("buying"),
+      "move-out-deadline": answer("struggled"),
+    }),
+    34,
+  );
+});
+
+test("all four furniture experience answers lead to the move-out deadline question", () => {
+  const step = choiceStep("furniture-difficulties");
+  assert.deepEqual(step.options, ["yes", "no", "never-tried", "unsure"]);
+  for (const option of step.options) {
+    const answers = { [step.id]: answer(option) };
+    assert.equal(nextV3(answers, step.id).id, "move-out-deadline");
+    assert.equal(nextV3(answers, step.id, "v4-4").id, "last-role");
+  }
+});
+
+test("only participants who struggled see the move-out follow-up, which records one main reason", () => {
+  const deadline = choiceStep("move-out-deadline");
+  assert.deepEqual(deadline.options, ["struggled", "easy", "never"]);
+  for (const option of ["easy", "never"])
+    assert.equal(
+      nextV3({ [deadline.id]: answer(option) }, deadline.id).id,
+      "last-role",
+    );
+
+  const hadTrouble = { [deadline.id]: answer("struggled") };
+  const reason = nextV3(hadTrouble, deadline.id);
+  assert.equal(reason.id, "move-out-friction");
+  assert.equal(nextV3(hadTrouble, reason.id).id, "last-role");
+  const followUp = choiceStep(reason.id);
+  assert.equal(followUp.multiple, undefined);
+  assert.deepEqual(followUp.options, [
+    "listing",
+    "buyers-messages",
+    "transport",
+    "time",
+    "other",
+  ]);
+
+  const before = { ...hadTrouble, [reason.id]: answer("transport") };
+  const changed = withoutAnswersOffPath(before, {
+    ...progress,
+    answers: { ...before, [deadline.id]: answer("easy") },
+  });
+  assert.deepEqual(changed.answers[reason.id].chosen, []);
+  assert.equal(changed.answers[reason.id].revision, 2);
 });
 
 test("the steps follow the spec: personal parts first, then one story, then price and about you", () => {
@@ -141,6 +191,8 @@ test("the steps follow the spec: personal parts first, then one story, then pric
   });
   assert.deepEqual(core.slice(0, core.indexOf("part-home")), [
     "part-last-time",
+    "furniture-difficulties",
+    "move-out-deadline",
     "last-role",
     "last-item",
     "last-occasion",
@@ -536,17 +588,24 @@ test("every way of paying is a card with its price and the same two facts, in ev
 test("the current part fills over its longest path, from at least 0.15; finished parts are full", () => {
   const fill = (answers: V3Progress["answers"], id: string) =>
     sectionFill(answers, v3StepById(id));
-  // Part 1 counts the whole tried path from the start: the part screen and eight questions.
+  // The first part counts the possible path, including both move-out questions.
   assert.equal(fill({}, "part-last-time"), MIN_SECTION_FILL);
-  assert.equal(fill({}, "last-role"), MIN_SECTION_FILL);
-  assert.equal(fill({}, "last-item"), 2 / 9);
+  assert.equal(fill({}, "furniture-difficulties"), MIN_SECTION_FILL);
+  assert.equal(fill({}, "move-out-deadline"), 2 / 12);
+  assert.equal(fill({}, "last-role"), 4 / 12);
+  assert.equal(fill({}, "last-item"), 5 / 12);
+  assert.equal(
+    fill({ "move-out-deadline": answer("easy") }, "last-role"),
+    3 / 11,
+  );
+  assert.equal(sectionFill({}, v3StepById("last-role"), "v4-4"), 2 / 10);
   const buying = { "last-role": answer("buying") };
-  assert.equal(fill(buying, "last-messages"), 8 / 9);
+  assert.equal(fill(buying, "last-messages"), 11 / 12);
   // A failed attempt skips transport, so the steps after it move forward, not back.
   const failed = { ...buying, "last-outcome": answer("no") };
-  assert.equal(fill(buying, "last-outcome"), 5 / 9);
-  assert.equal(fill(buying, "last-trouble"), 6 / 9);
-  assert.equal(fill(failed, "last-trouble"), 6 / 8);
+  assert.equal(fill(buying, "last-outcome"), 8 / 12);
+  assert.equal(fill(buying, "last-trouble"), 9 / 12);
+  assert.equal(fill(failed, "last-trouble"), 9 / 11);
   // Part 2 counts the release question and the reasons until an answer rules them out.
   assert.equal(fill({}, "idle-items"), 2 / 7);
   assert.equal(fill({ "idle-items": answer("none") }, "seeking"), 3 / 5);
@@ -794,6 +853,27 @@ test("reopening a completed survey keeps the session, ranks, first choices and p
   Object.assign(globalThis, {
     window: { localStorage, sessionStorage: storage() },
   });
+  const earlierRun = {
+    progress: {
+      ...progress,
+      stepId: "furniture-difficulties",
+      version: "v4-4",
+    },
+    unsaved: ["furniture-difficulties"],
+  };
+  storeV3(earlierRun);
+  assert.deepEqual(loadV3(progress.source), {
+    stored: earlierRun,
+    updated: false,
+  });
+  assert.equal(nextV3({}, "part-last-time", "v4-3").id, "last-role");
+  assert.equal(
+    reopenFinished({
+      ...earlierRun,
+      progress: { ...earlierRun.progress, version: "v4-3" },
+    }).progress.stepId,
+    "last-role",
+  );
   const ranks = ["monthly", "free", "credits", "free-ads", "seller-fee"];
   const completed = withEvent(
     {
@@ -824,7 +904,7 @@ test("reopening a completed survey keeps the session, ranks, first choices and p
   const reopened = reopenFinished(saved);
   storeV3(reopened);
   assert.deepEqual(loadV3(progress.source).stored, reopened);
-  assert.equal(reopened.progress.stepId, "last-role");
+  assert.equal(reopened.progress.stepId, "furniture-difficulties");
   assert.equal(reopened.progress.session, completed.session);
   assert.deepEqual(reopened.progress.answers, completed.answers);
   assert.equal(reopened.progress.events.at(-1)?.seq, completed.events.length);

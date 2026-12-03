@@ -61,6 +61,89 @@ test("the newest version is counted unless another is asked for", () => {
   assert.equal(buildStudyReport(rows(), null).version, null);
 });
 
+test("furniture difficulties are counted separately from never having tried", () => {
+  const step = "furniture-difficulties";
+  const version = "v4-4";
+  const currentAnswer = (option: string) => ({
+    version,
+    step,
+    chosen: [option],
+    text: "",
+  });
+  const data = rows({
+    sessions: [
+      session({ version: "v4-3" }),
+      ...times(10, () => session({ version, shown: [step] })),
+    ],
+    answers: [
+      ...times(5, () => currentAnswer("yes")),
+      ...times(5, () => currentAnswer("never-tried")),
+    ],
+  });
+  const report = buildStudyReport(data, version);
+  assert.deepEqual(report.questions, [
+    {
+      step,
+      answered: 10,
+      options: [
+        { option: "never-tried", count: 5 },
+        { option: "yes", count: 5 },
+      ],
+    },
+  ]);
+  assert.deepEqual(report.funnel[1], { step, reached: 10 });
+  assert.ok(
+    !buildStudyReport(data, "v4-3").funnel.some((row) => row.step === step),
+  );
+});
+
+test("the move-out report keeps the follow-up denominator separate", () => {
+  const version = "v4-5";
+  const deadline = "move-out-deadline";
+  const friction = "move-out-friction";
+  const answer = (step: string, ...chosen: string[]) => ({
+    version,
+    step,
+    chosen,
+    text: "",
+  });
+  const data = rows({
+    sessions: [
+      session({ version, shown: [deadline, friction] }),
+      session({ version, shown: [deadline] }),
+      session({ version, shown: [deadline] }),
+      session({ version: "v4-4" }),
+    ],
+    answers: [
+      answer(deadline, "struggled"),
+      answer(deadline, "easy"),
+      answer(deadline, "never"),
+      answer(friction, "transport"),
+      answer(friction),
+    ],
+  });
+
+  const report = buildStudyReport(data, version);
+  assert.deepEqual(report.funnel.slice(2, 4), [
+    { step: deadline, reached: 3 },
+    { step: friction, reached: 1 },
+  ]);
+  assert.deepEqual(
+    report.questions.map(({ step, answered }) => ({ step, answered })),
+    [
+      { step: deadline, answered: 3 },
+      { step: friction, answered: 1 },
+    ],
+  );
+  assert.deepEqual(report.questions[1].options, [
+    { option: "transport", count: 1 },
+  ]);
+  const earlier = buildStudyReport(data, "v4-4");
+  assert.ok(
+    earlier.funnel.every(({ step }) => step !== deadline && step !== friction),
+  );
+});
+
 test("questions count chosen options over the participants who answered", () => {
   const answer = (step: string, chosen: string[], text = "") => ({
     version: "v3-2",

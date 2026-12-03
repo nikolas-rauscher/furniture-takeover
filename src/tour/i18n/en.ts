@@ -15,6 +15,8 @@ export const EN = {
     send: "Send",
     tryAgain: "Try again",
     openApp: "Open takeover",
+    tryDemo: "Try the demo",
+    openPitch: "View the pitch page",
     rank: (place: number) => `rank ${place}`,
     textCount: (count: number, max: number) => `${count} of ${max} characters`,
     optional: "Your answer (optional)",
@@ -493,6 +495,38 @@ export const EN = {
           selling: "Sell something",
           "giving-away": "Give something away",
           none: "I've never tried any of these",
+        },
+      },
+      "furniture-difficulties": {
+        question:
+          "Have you ever had trouble finding or passing on used furniture?",
+        options: {
+          yes: "Yes",
+          no: "No, I haven't had any trouble",
+          "never-tried": "I've never tried",
+          unsure: "I'm not sure",
+        },
+      },
+      "move-out-deadline": {
+        question:
+          "Have you ever moved out of a home and needed to get rid of furniture on a deadline?",
+        options: {
+          struggled: "Yes, and I struggled to pass it on",
+          easy: "Yes, and I managed to sell or give it away easily",
+          never: "No, I've never been in this situation",
+        },
+      },
+      "move-out-friction": {
+        question:
+          "What was the main reason it was hard to sell or pass on your furniture in time?",
+        options: {
+          listing:
+            "Current marketplaces are too slow or complicated to list items",
+          "buyers-messages":
+            "Too much time wasted with unreliable buyers or messages",
+          transport: "Lack of transport or logistics support",
+          time: "I didn't have enough time before moving out",
+          other: "Other",
         },
       },
       "last-item": {

@@ -20,6 +20,8 @@ export const FR: TourText = {
     send: "Envoyer",
     tryAgain: "Réessayer",
     openApp: "Ouvrir takeover",
+    tryDemo: "Essayer la démo",
+    openPitch: "Voir la présentation",
     rank: (place) => `rang ${place}`,
     textCount: (count, max) => `${count} sur ${max} caractères`,
     optional: "Ta réponse (facultatif)",
@@ -507,6 +509,39 @@ export const FR: TourText = {
           selling: "Vendre quelque chose",
           "giving-away": "Donner quelque chose",
           none: "Je n’ai jamais essayé",
+        },
+      },
+      "furniture-difficulties": {
+        question:
+          "As-tu déjà eu du mal à trouver des meubles d’occasion ou à t’en séparer en les vendant ou en les donnant\u202f?",
+        options: {
+          yes: "Oui",
+          no: "Non, je n’ai pas eu de difficulté",
+          "never-tried": "Je n’ai jamais essayé",
+          unsure: "Je ne sais pas trop",
+        },
+      },
+      "move-out-deadline": {
+        question:
+          "En quittant un logement, as-tu déjà dû te séparer de meubles avant une date limite\u202f?",
+        options: {
+          struggled: "Oui, et j’ai eu du mal à les vendre ou à les donner",
+          easy: "Oui, et j’ai pu les vendre ou les donner facilement",
+          never: "Non, je n’ai jamais été dans cette situation",
+        },
+      },
+      "move-out-friction": {
+        question:
+          "Quelle était la principale raison pour laquelle il était difficile de vendre ou de donner tes meubles à temps\u202f?",
+        options: {
+          listing:
+            "Publier une annonce sur les plateformes existantes prend trop de temps ou est trop compliqué",
+          "buyers-messages":
+            "J’ai perdu trop de temps avec des acheteurs peu fiables ou à échanger des messages",
+          transport:
+            "Je n’ai pas trouvé d’aide pour le transport ou l’organisation",
+          time: "Il me restait trop peu de temps avant de déménager",
+          other: "Autre",
         },
       },
       "last-item": {

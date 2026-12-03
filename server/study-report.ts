@@ -6,6 +6,7 @@ import {
   STUDY_BUYING_ROLES,
   STUDY_PILOT_ROLES,
   STUDY_SELLING_ROLES,
+  STUDY_MOVE_OUT_STEPS,
   STUDY_V3_CORE_SCREENS,
   type StudyReport,
 } from "../shared/study.ts";
@@ -105,15 +106,24 @@ function days(sessions: readonly Session[], sources: string[]) {
   });
 }
 
-function coreScreens(version: string | null): readonly string[] {
-  if (version !== "v4-2") return STUDY_V3_CORE_SCREENS;
-  return STUDY_V3_CORE_SCREENS.filter(
-    (step) => step !== "max-distance",
-  ).flatMap((step) => {
-    if (step === "app-deal") return [step, "max-distance"];
-    if (step === "pay-model") return [step, "pay-model-not"];
-    return [step];
+function coreScreens(
+  version: string | null,
+  reached: ReadonlyMap<string, number>,
+): readonly string[] {
+  if (version === "v4-5") return STUDY_V3_CORE_SCREENS;
+  const screens = STUDY_V3_CORE_SCREENS.filter((step) => {
+    if (reached.has(step)) return true;
+    if (STUDY_MOVE_OUT_STEPS.some((id) => id === step)) return false;
+    return step !== "furniture-difficulties" || version === "v4-4";
   });
+  if (version !== "v4-2") return screens;
+  return screens
+    .filter((step) => step !== "max-distance")
+    .flatMap((step) => {
+      if (step === "app-deal") return [step, "max-distance"];
+      if (step === "pay-model") return [step, "pay-model-not"];
+      return [step];
+    });
 }
 
 /** Core screens first, in the survey's order; the rest after them by name. */
@@ -256,7 +266,7 @@ export function buildStudyReport(
     },
     sources,
     days: days(sessions, sources),
-    funnel: coreScreens(version).map((step) => ({
+    funnel: coreScreens(version, reached).map((step) => ({
       step,
       reached: reached.get(step) ?? 0,
     })),

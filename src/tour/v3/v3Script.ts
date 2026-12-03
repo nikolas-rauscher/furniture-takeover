@@ -4,12 +4,19 @@
  * change only together with `V3_VERSION`.
  */
 
+import { STUDY_MOVE_OUT_STEPS } from "../../../shared/study.ts";
 import type { TourScene } from "../device/sceneMessages.ts";
 import type { TourText } from "../i18n/en.ts";
 import type { StepCondition } from "../stepConditions.ts";
 
 /** Raised whenever a question, an option or its wording changes. */
-export const V3_VERSION = "v4-3";
+export const V3_VERSION = "v4-5";
+/** These earlier wordings can still be shown to participants who started on them. */
+export const V3_RESUMABLE_VERSIONS: readonly [string, ...string[]] = [
+  V3_VERSION,
+  "v4-4",
+  "v4-3",
+];
 /** The time the start screen and the share text name, rounded up from the core's estimate. */
 export const V3_MINUTES = 9;
 
@@ -194,8 +201,27 @@ export function offeredOptions(
   });
 }
 
+const [MOVE_OUT_DEADLINE, MOVE_OUT_FRICTION] = STUDY_MOVE_OUT_STEPS;
+
 export const V3_STEPS: readonly V3Step[] = [
   { kind: "part", id: "part-last-time", section: "last-time" },
+  choice("furniture-difficulties", ["yes", "no", "never-tried", "unsure"], {
+    section: "last-time",
+    compact: true,
+  }),
+  choice(MOVE_OUT_DEADLINE, ["struggled", "easy", "never"], {
+    section: "last-time",
+    compact: true,
+  }),
+  choice(
+    MOVE_OUT_FRICTION,
+    ["listing", "buyers-messages", "transport", "time", "other"],
+    {
+      section: "last-time",
+      compact: true,
+      when: { step: MOVE_OUT_DEADLINE, anyOf: ["struggled"] },
+    },
+  ),
   choice(
     "last-role",
     ["buying", "getting-free", "selling", "giving-away", "none"],
@@ -445,6 +471,18 @@ export const V3_STEPS: readonly V3Step[] = [
   }),
   { kind: "end", id: "end" },
 ];
+
+const V4_4_STEPS = V3_STEPS.filter(
+  ({ id }) => !STUDY_MOVE_OUT_STEPS.some((step) => step === id),
+);
+const V4_3_STEPS = V4_4_STEPS.filter(
+  ({ id }) => id !== "furniture-difficulties",
+);
+
+export function stepsForV3Version(version: string): readonly V3Step[] {
+  if (version === "v4-3") return V4_3_STEPS;
+  return version === "v4-4" ? V4_4_STEPS : V3_STEPS;
+}
 
 /** The ids stored for a step: a choice, an amount or the draft task stores its own answer. */
 export function answerIds(step: V3Step): string[] {

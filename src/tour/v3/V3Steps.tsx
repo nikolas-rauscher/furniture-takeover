@@ -162,7 +162,7 @@ export default function V3Steps({
   onRestart: () => void;
 }) {
   const text = useTourText();
-  const steps = visibleV3Steps(progress.answers);
+  const steps = visibleV3Steps(progress.answers, progress.version);
   const step = v3StepById(progress.stepId);
   const [pending, setPending] = useState<Pending | null>(null);
   const [mood, setMood] = useState<PakoMood>(moodFor(step));
@@ -230,7 +230,11 @@ export default function V3Steps({
 
   function proceed(answers: Record<string, Given> = given) {
     const transform = storeAnswers(answers);
-    goTo(nextV3(transform(progress).answers, step.id), 1, transform);
+    goTo(
+      nextV3(transform(progress).answers, step.id, progress.version),
+      1,
+      transform,
+    );
   }
 
   /**
@@ -240,7 +244,7 @@ export default function V3Steps({
    */
   const moveOn = () => {
     if (stepNow.current !== step.id) return;
-    goTo(nextV3(progress.answers, step.id), 1);
+    goTo(nextV3(progress.answers, step.id, progress.version), 1);
   };
 
   function reactToPick() {
@@ -355,7 +359,7 @@ export default function V3Steps({
         >
           <ArrowLeft size={22} aria-hidden="true" />
         </Button>
-        {strip && <SectionStrip answers={progress.answers} step={step} />}
+        {strip && <SectionStrip progress={progress} step={step} />}
       </>
     );
 
