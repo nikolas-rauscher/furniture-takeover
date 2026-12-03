@@ -186,7 +186,7 @@ Account mode is limited to university addresses.
 ![Sign-up](screenshots/feature-sign-up.png)
 
 - Only @epfl.ch and @unil.ch addresses can register; the database enforces the same rule. The account is confirmed by email.
-- Pako's requests are limited per UTC day: 50 per student and 500 across the app; reading replies has its own limit of 150 per student and 1,500 across the app.
+- Pako's requests are limited per UTC day: 150 per student and 2,000 across the app; reading replies has its own limit of 400 per student and 6,000 across the app.
 
 ### Admin area
 

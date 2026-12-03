@@ -16,13 +16,13 @@ Also included: saved listings, saved searches, side-by-side comparison, selling 
 
 ## Two modes
 
-| | Local demo | Account mode |
-| --- | --- | --- |
-| Sign-in | None | Supabase accounts, self sign-up with @epfl.ch or @unil.ch |
-| Data | SQLite file `data/marketplace.sqlite`, browser storage | Supabase Postgres and Storage |
-| Other students | Fictional demo sellers only | Real students, real messages |
-| Admin area | Settings, then Developer mode | Accounts listed in `public.admins` |
-| Turned on by | Leaving the Supabase variables empty | Setting `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` |
+|                | Local demo                                             | Account mode                                              |
+| -------------- | ------------------------------------------------------ | --------------------------------------------------------- |
+| Sign-in        | None                                                   | Supabase accounts, self sign-up with @epfl.ch or @unil.ch |
+| Data           | SQLite file `data/marketplace.sqlite`, browser storage | Supabase Postgres and Storage                             |
+| Other students | Fictional demo sellers only                            | Real students, real messages                              |
+| Admin area     | Settings, then Developer mode                          | Accounts listed in `public.admins`                        |
+| Turned on by   | Leaving the Supabase variables empty                   | Setting `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`     |
 
 The local demo is for development and presentations. Do not expose it to a network: it has no sign-in. Account mode is the one to deploy.
 
@@ -49,50 +49,50 @@ Browsing the demo listings needs no keys. To let Pako search, draft and read rep
 5. Optional: run `supabase/seed-demo.sql` for the 40 demo listings.
 6. To make yourself an admin, add your user to `public.admins`. The SQL is in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-AI use is limited per UTC day: 50 requests per student and 500 across the app. Reading replies has its own allowance of 150 per student and 1,500 across the app.
+AI use is limited per UTC day: 150 requests per student and 2,000 across the app. Reading replies has its own allowance of 400 per student and 6,000 across the app.
 
 ## Environment variables
 
 Names and purpose only. Never commit values. The full list with comments is in [.env.example](.env.example).
 
-| Variable | Purpose |
-| --- | --- |
-| `DEEPSEEK_API_KEY` | Key for Pako's language model |
-| `DEEPSEEK_BASE_URL` | Address of the DeepSeek API |
-| `DEEPSEEK_MODEL` | Model name Pako uses |
-| `AI_PROVIDER` | Provider of the server's own key: `deepseek` (default) or `openai` |
-| `OPENAI_API_KEY` | OpenAI key, required when `AI_PROVIDER` is `openai` |
-| `OPENAI_MODEL` | OpenAI model, required when `AI_PROVIDER` is `openai` |
-| `OPENAI_REASONING_EFFORT` | How much an OpenAI model thinks: `low` (default) or `none` |
-| `DEMO_LOGIN_CODE` | Code of the team link that opens the demo students. Optional |
-| `BRAVE_SEARCH_API_KEY` | Key for web search |
-| `API_PORT` | Port of the API |
-| `APP_PORT` | Port of the dev frontend |
-| `PREVIEW_PORT` | Port of the preview of the built frontend |
-| `DATABASE_PATH` | SQLite file of the local demo |
-| `API_HOST` | Address the API listens on. Beyond this machine only with Supabase accounts |
-| `APP_HOST` | Address the dev frontend listens on, for phone testing |
-| `APP_ALLOWED_HOSTS` | Extra host names the dev frontend accepts |
-| `API_ALLOWED_ORIGINS` | Exact browser origins the API accepts |
-| `SUPABASE_URL` | Supabase address that browsers use |
-| `SUPABASE_INTERNAL_URL` | Supabase address that only the server uses. Optional |
-| `SUPABASE_PUBLISHABLE_KEY` | Public anon key. Never the service key |
-| `SUPABASE_SECRET_KEY` | Server-only `sb_secret_` key, required in account mode. Never in the browser or a `VITE_` variable |
-| `ACCOUNT_KEYS_ENCRYPTION_KEY` | Encrypts the personal API keys students save. Back it up and keep it unchanged |
-| `STUDY_CONTACT`, `STUDY_DELETE_BY` | Contact address and deletion date (`YYYY-MM-DD`) shown in the study's consent text. Both together open the user study on `/tour?s=<channel>` (version 3, `docs/STUDY.md`) and `/tour?s=<channel>&v=1` (version 1, `docs/STUDY-v1.md`); without them it stays closed. From the deletion date on the study collects nothing; the app still starts |
-| `LOCAL_AI_TEST_EMAIL`, `LOCAL_AI_TEST_UNTIL` | Optional temporary test allowance for one account, local development only |
+| Variable                                     | Purpose                                                                                                                                                                                                                                                                                                                                         |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DEEPSEEK_API_KEY`                           | Key for Pako's language model                                                                                                                                                                                                                                                                                                                   |
+| `DEEPSEEK_BASE_URL`                          | Address of the DeepSeek API                                                                                                                                                                                                                                                                                                                     |
+| `DEEPSEEK_MODEL`                             | Model name Pako uses                                                                                                                                                                                                                                                                                                                            |
+| `AI_PROVIDER`                                | Provider of the server's own key: `deepseek` (default) or `openai`                                                                                                                                                                                                                                                                              |
+| `OPENAI_API_KEY`                             | OpenAI key, required when `AI_PROVIDER` is `openai`                                                                                                                                                                                                                                                                                             |
+| `OPENAI_MODEL`                               | OpenAI model, required when `AI_PROVIDER` is `openai`                                                                                                                                                                                                                                                                                           |
+| `OPENAI_REASONING_EFFORT`                    | How much an OpenAI model thinks: `low` (default) or `none`                                                                                                                                                                                                                                                                                      |
+| `DEMO_LOGIN_CODE`                            | Code of the team link that opens the demo students. Optional                                                                                                                                                                                                                                                                                    |
+| `BRAVE_SEARCH_API_KEY`                       | Key for web search                                                                                                                                                                                                                                                                                                                              |
+| `API_PORT`                                   | Port of the API                                                                                                                                                                                                                                                                                                                                 |
+| `APP_PORT`                                   | Port of the dev frontend                                                                                                                                                                                                                                                                                                                        |
+| `PREVIEW_PORT`                               | Port of the preview of the built frontend                                                                                                                                                                                                                                                                                                       |
+| `DATABASE_PATH`                              | SQLite file of the local demo                                                                                                                                                                                                                                                                                                                   |
+| `API_HOST`                                   | Address the API listens on. Beyond this machine only with Supabase accounts                                                                                                                                                                                                                                                                     |
+| `APP_HOST`                                   | Address the dev frontend listens on, for phone testing                                                                                                                                                                                                                                                                                          |
+| `APP_ALLOWED_HOSTS`                          | Extra host names the dev frontend accepts                                                                                                                                                                                                                                                                                                       |
+| `API_ALLOWED_ORIGINS`                        | Exact browser origins the API accepts                                                                                                                                                                                                                                                                                                           |
+| `SUPABASE_URL`                               | Supabase address that browsers use                                                                                                                                                                                                                                                                                                              |
+| `SUPABASE_INTERNAL_URL`                      | Supabase address that only the server uses. Optional                                                                                                                                                                                                                                                                                            |
+| `SUPABASE_PUBLISHABLE_KEY`                   | Public anon key. Never the service key                                                                                                                                                                                                                                                                                                          |
+| `SUPABASE_SECRET_KEY`                        | Server-only `sb_secret_` key, required in account mode. Never in the browser or a `VITE_` variable                                                                                                                                                                                                                                              |
+| `ACCOUNT_KEYS_ENCRYPTION_KEY`                | Encrypts the personal API keys students save. Back it up and keep it unchanged                                                                                                                                                                                                                                                                  |
+| `STUDY_CONTACT`, `STUDY_DELETE_BY`           | Contact address and deletion date (`YYYY-MM-DD`) shown in the study's consent text. Both together open the user study on `/tour?s=<channel>` (version 3, `docs/STUDY.md`) and `/tour?s=<channel>&v=1` (version 1, `docs/STUDY-v1.md`); without them it stays closed. From the deletion date on the study collects nothing; the app still starts |
+| `LOCAL_AI_TEST_EMAIL`, `LOCAL_AI_TEST_UNTIL` | Optional temporary test allowance for one account, local development only                                                                                                                                                                                                                                                                       |
 
 ## Commands
 
-| Command | Purpose |
-| --- | --- |
-| `npm run dev` | Frontend and API with reload |
-| `npm run typecheck` | TypeScript check |
-| `npm test` | All tests. No API keys needed |
-| `npm run check` | Typecheck, lint, format check, import cycles, unused code and tests |
-| `npm run build` | Typecheck and build into `dist/` |
-| `npm start` | Serve the built app and the API on port 8787 |
-| `npm run format` | Format the source |
+| Command             | Purpose                                                             |
+| ------------------- | ------------------------------------------------------------------- |
+| `npm run dev`       | Frontend and API with reload                                        |
+| `npm run typecheck` | TypeScript check                                                    |
+| `npm test`          | All tests. No API keys needed                                       |
+| `npm run check`     | Typecheck, lint, format check, import cycles, unused code and tests |
+| `npm run build`     | Typecheck and build into `dist/`                                    |
+| `npm start`         | Serve the built app and the API on port 8787                        |
+| `npm run format`    | Format the source                                                   |
 
 CI runs `check` and `build` on Node 22 and 24.
 
