@@ -16,10 +16,14 @@ export function FinishedNotice({
   version,
   onShowPitch,
   onEdit,
+  onHistory,
+  onRestart,
 }: {
   version: string;
   onShowPitch: () => void;
   onEdit?: () => void;
+  onHistory: () => void;
+  onRestart: () => void;
 }) {
   const { v3 } = useTourText();
   const [submitted, setSubmitted] = useState(false);
@@ -33,13 +37,21 @@ export function FinishedNotice({
       kind="done-before"
       onShowPitch={onShowPitch}
       action={
-        onEdit && (
-          <Button className="button primary large" onClick={onEdit}>
-            {v3.end.edit}
-          </Button>
-        )
+        <Button className="button primary large" onClick={onRestart}>
+          {v3.history.again}
+        </Button>
       }
     >
+      <div className="tour-share-actions">
+        <Button className="button secondary" onClick={onHistory}>
+          {v3.history.title}
+        </Button>
+        {onEdit && (
+          <Button className="button quiet" onClick={onEdit}>
+            {v3.end.edit}
+          </Button>
+        )}
+      </div>
       <PilotContact
         version={version}
         submitted={submitted}

@@ -5,6 +5,9 @@ import { lookInAddress } from "./tourLook";
 import Study from "./study/Study";
 import StudyNotice from "./study/StudyNotice";
 import { readStudyConfig } from "./studyApi";
+import V3History from "./v3/V3History";
+import { historyV3 } from "./v3/v3Progress";
+import { useTourText } from "./i18n/TourLanguage";
 import V3Study from "./v3/V3Study";
 import "../components/onboarding/onboarding.css";
 import "../components/onboarding/onboarding-shell.css";
@@ -53,6 +56,7 @@ function useStudyConfig() {
  * version 3 by default, version 1 with `&v=1`.
  */
 export default function TourPage() {
+  const text = useTourText();
   const [{ tag, survey }] = useState(readAddress);
   const [look] = useState(() => lookInAddress(window.location.search));
   const [pitch, setPitch] = useState(tag === null);
@@ -79,7 +83,16 @@ export default function TourPage() {
       <StudyNotice kind="unreachable" onShowPitch={showPitch} onRetry={retry} />
     );
   if (!state.config.open)
-    return <StudyNotice kind="closed" onShowPitch={showPitch} />;
+    return (
+      <StudyNotice kind="closed" onShowPitch={showPitch}>
+        {survey === "v3" && historyV3().length > 0 && (
+          <details className="tour-card tour-history-entry">
+            <summary>{text.v3.history.title}</summary>
+            <V3History />
+          </details>
+        )}
+      </StudyNotice>
+    );
   if (survey === "v3") {
     return (
       <V3Study

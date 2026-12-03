@@ -53,9 +53,14 @@ export type StoredV3 = { progress: V3Progress; unsaved: string[] };
 export const PILOT_KEY = "pilot";
 const STORAGE_KEY = "takeover-study-v3";
 const FINISHED_KEY = "takeover-study-finished";
+const ENTRY_PREFIX = `${FINISHED_KEY}:`;
+const REMOVED = "removed";
 
 export function loadV3(source: string): Resumed<StoredV3> {
-  return resumeFromTab<StoredV3>(STORAGE_KEY, source, V3_VERSION);
+  const resumed = resumeFromTab<StoredV3>(STORAGE_KEY, source, V3_VERSION);
+  return resumed.stored && wasRemoved(resumed.stored.progress.session)
+    ? { stored: null, updated: false }
+    : resumed;
 }
 
 /**
@@ -63,6 +68,7 @@ export function loadV3(source: string): Resumed<StoredV3> {
  * a finished survey, which the consent text allows for, so the problem is only reported.
  */
 function deviceStorage(): Storage | null {
+  if (typeof window === "undefined") return null;
   try {
     return window.localStorage;
   } catch (error) {
@@ -74,32 +80,76 @@ function deviceStorage(): Storage | null {
   }
 }
 
-/** Older wording versions kept only an ISO timestamp. Their answers cannot be reopened. */
-export type FinishedStudy = { version: string; stored: StoredV3 | null };
-
-export function finishedStudy(): FinishedStudy | null {
-  const raw = deviceStorage()?.getItem(FINISHED_KEY);
-  if (!raw) return null;
-  if (/^\d{4}-\d{2}-\d{2}T/.test(raw))
-    return { version: "unknown", stored: null };
-  const stored = JSON.parse(raw) as StoredV3;
-  return { version: stored.progress.version, stored };
+function legacyFinished(storage: Storage | null): StoredV3 | null {
+  const raw = storage?.getItem(FINISHED_KEY);
+  if (!raw || /^\d{4}-\d{2}-\d{2}T/.test(raw)) return null;
+  return JSON.parse(raw) as StoredV3;
 }
 
-export function superseded(
-  progress: V3Progress,
-  finished: FinishedStudy | null,
-) {
-  const newer = finished?.stored?.progress;
+export function completedAt({ progress }: StoredV3) {
+  return progress.events.find((event) => event.kind === "end")?.at ?? "";
+}
+
+export function historyV3(): StoredV3[] {
+  const storage = deviceStorage();
+  if (!storage) return [];
+  const entries = new Map<string, StoredV3>();
+  const legacy = legacyFinished(storage);
+  if (legacy && !wasRemoved(legacy.progress.session)) {
+    entries.set(legacy.progress.session, legacy);
+  }
+  for (let index = 0; index < storage.length; index++) {
+    const key = storage.key(index);
+    if (!key?.startsWith(ENTRY_PREFIX)) continue;
+    const raw = storage.getItem(key);
+    if (!raw || raw === REMOVED) continue;
+    const stored = JSON.parse(raw) as StoredV3;
+    entries.set(stored.progress.session, stored);
+  }
+  return [...entries.values()].sort((a, b) =>
+    completedAt(b).localeCompare(completedAt(a)),
+  );
+}
+
+export function wasRemoved(session: string) {
+  return deviceStorage()?.getItem(ENTRY_PREFIX + session) === REMOVED;
+}
+
+export function clearV3(session?: string) {
+  const storage = tabStorage();
+  const raw = storage?.getItem(STORAGE_KEY);
+  if (
+    raw &&
+    (!session || (JSON.parse(raw) as StoredV3).progress.session === session)
+  ) {
+    storage?.removeItem(STORAGE_KEY);
+  }
+}
+
+export function removeV3(session: string) {
+  const storage = deviceStorage();
+  storage?.setItem(ENTRY_PREFIX + session, REMOVED);
+  if (legacyFinished(storage)?.progress.session === session) {
+    storage?.removeItem(FINISHED_KEY);
+  }
+  clearV3(session);
+}
+
+export function superseded(progress: V3Progress, newer?: V3Progress) {
   return (
     newer?.session === progress.session && newer.editPass > progress.editPass
   );
 }
 
-/** Other tabs need to stop offering the old editing pass when this session is reopened. */
 export function watchFinished(listener: () => void) {
   const changed = (event: StorageEvent) => {
-    if (event.key === FINISHED_KEY || event.key === null) listener();
+    if (
+      event.key === null ||
+      event.key === FINISHED_KEY ||
+      event.key.startsWith(ENTRY_PREFIX)
+    ) {
+      listener();
+    }
   };
   window.addEventListener("storage", changed);
   return () => window.removeEventListener("storage", changed);
@@ -107,6 +157,7 @@ export function watchFinished(listener: () => void) {
 
 export function storeV3(stored: StoredV3) {
   const { progress } = stored;
+  if (wasRemoved(progress.session)) return;
   try {
     tabStorage()?.setItem(STORAGE_KEY, JSON.stringify(stored));
   } catch (error) {
@@ -114,7 +165,11 @@ export function storeV3(stored: StoredV3) {
   }
   if (
     !progress.events.some((event) => event.kind === "end") ||
-    superseded(progress, finishedStudy())
+    superseded(
+      progress,
+      historyV3().find((entry) => entry.progress.session === progress.session)
+        ?.progress,
+    )
   )
     return;
   // Only this tab needs a contact submission or unsent chat text. Neither belongs
@@ -124,7 +179,10 @@ export function storeV3(stored: StoredV3) {
     unsaved: stored.unsaved.filter((key) => key !== PILOT_KEY),
   };
   try {
-    deviceStorage()?.setItem(FINISHED_KEY, JSON.stringify(finished));
+    deviceStorage()?.setItem(
+      ENTRY_PREFIX + progress.session,
+      JSON.stringify(finished),
+    );
   } catch (error) {
     console.warn("This browser could not keep the finished answers.", error);
   }

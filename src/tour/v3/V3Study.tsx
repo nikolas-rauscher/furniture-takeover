@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { randomUuid } from "../../randomUuid";
 import { deviceClass } from "../deviceClass";
-import { useTourLanguage } from "../i18n/TourLanguage";
+import { useTourLanguage, useTourText } from "../i18n/TourLanguage";
 import { useRecorder, type Recorder } from "../study/useRecorder";
 import { reopenFinished, withEvent, withV3Order } from "./v3Flow";
 import { SESSION_KEY, eventJobs, v3Job } from "./v3Jobs";
 import {
-  finishedStudy,
+  clearV3,
+  historyV3,
+  wasRemoved,
   loadV3,
   storeV3,
   superseded,
@@ -15,6 +17,9 @@ import {
 } from "./v3Progress";
 import { V3_STEPS, V3_VERSION } from "./v3Script";
 import { FinishedNotice } from "../study/StudyNotice";
+import { Button } from "@/components/ui/button";
+import StudyShell from "../study/StudyShell";
+import V3History from "./V3History";
 import V3Start from "./V3Start";
 import V3Steps from "./V3Steps";
 import type { StudyLanguage } from "../../../shared/study.ts";
@@ -87,22 +92,44 @@ function useEventFlush(
   }, [progress, setProgress, recorder.add]);
 }
 
-/** Survey version 3: start and consent, then the steps, saved as they are answered. */
-export default function V3Study({
-  source,
-  contact,
-  deleteBy,
-  onShowPitch,
-}: {
+type SurveyProps = {
   source: string;
   contact: string;
   deleteBy: string;
   onShowPitch: () => void;
-}) {
+};
+
+/** A fresh run gets its own session and save queue. */
+export default function V3Study(props: SurveyProps) {
+  const [attempt, setAttempt] = useState(0);
+
+  const restart = useCallback(() => {
+    clearV3();
+    const url = new URL(window.location.href);
+    url.searchParams.set("s", props.source);
+    window.history.replaceState(null, "", url);
+    setAttempt((current) => current + 1);
+  }, [props.source]);
+
+  return (
+    <V3Attempt key={attempt} {...props} fresh={attempt > 0} restart={restart} />
+  );
+}
+
+function V3Attempt({
+  source,
+  contact,
+  deleteBy,
+  onShowPitch,
+  fresh,
+  restart,
+}: SurveyProps & { fresh: boolean; restart: () => void }) {
   const { language } = useTourLanguage();
+  const text = useTourText();
+  const words = text.v3.history;
+  const [review, setReview] = useState(false);
+  const [history, setHistory] = useState(historyV3);
   const [{ stored, updated }] = useState(() => loadV3(source));
-  const [finished, setFinished] = useState(finishedStudy);
-  useEffect(() => watchFinished(() => setFinished(finishedStudy())), []);
   const [resumed] = useState(() =>
     stored ? stored.unsaved.map((key) => v3Job(stored.progress, key)) : [],
   );
@@ -110,6 +137,15 @@ export default function V3Study({
     stored?.progress ?? null,
   );
   const recorder = useRecorder(resumed);
+  const current = progress?.session;
+  useEffect(
+    () =>
+      watchFinished(() => {
+        setHistory(historyV3());
+        if (current && wasRemoved(current)) restart();
+      }),
+    [current, restart],
+  );
   useEventFlush(progress, setProgress, recorder);
 
   useEffect(() => {
@@ -123,12 +159,15 @@ export default function V3Study({
   }
 
   function edit() {
-    const latest = finishedStudy();
+    const entries = historyV3();
+    const latest = progress
+      ? entries.find((entry) => entry.progress.session === progress.session)
+      : entries[0];
     const current =
-      progress?.stepId === "end" && !superseded(progress, latest)
+      progress?.stepId === "end" && !superseded(progress, latest?.progress)
         ? { progress, unsaved: recorder.save.unsaved }
         : null;
-    const saved = current ?? latest?.stored;
+    const saved = current ?? latest;
     if (!saved) throw new Error("No finished answers to edit.");
     const reopened = reopenFinished(saved);
     storeV3(reopened);
@@ -143,16 +182,54 @@ export default function V3Study({
       );
   }
 
-  if (finished && (!progress || superseded(progress, finished)))
+  const openHistory = () => setReview(true);
+  if (review) {
+    return (
+      <StudyShell
+        stepKey="history"
+        label={words.title}
+        layout="hero"
+        mood="idle"
+        direction={0}
+        languageSwitch
+        focusFirst
+        footer={
+          <Button
+            className="button primary large"
+            onClick={() => setReview(false)}
+          >
+            {text.common.back}
+          </Button>
+        }
+      >
+        <h2 className="ob-title">{words.title}</h2>
+        <V3History
+          onRemoved={(session) => {
+            setHistory(historyV3());
+            if (session === current) restart();
+          }}
+        />
+      </StudyShell>
+    );
+  }
+  const finished = progress
+    ? history.find((entry) => entry.progress.session === progress.session)
+    : history[0];
+  if (
+    finished &&
+    ((!progress && !fresh) ||
+      (progress && superseded(progress, finished.progress)))
+  ) {
     return (
       <FinishedNotice
-        version={finished.version}
-        onEdit={
-          finished.stored && finished.version === V3_VERSION ? edit : undefined
-        }
+        version={finished.progress.version}
+        onEdit={finished.progress.version === V3_VERSION ? edit : undefined}
         onShowPitch={onShowPitch}
+        onHistory={openHistory}
+        onRestart={restart}
       />
     );
+  }
   if (!progress)
     return (
       <V3Start
@@ -160,6 +237,7 @@ export default function V3Study({
         deleteBy={deleteBy}
         updated={updated}
         onAgree={agree}
+        onHistory={history.length ? openHistory : undefined}
         onShowPitch={onShowPitch}
       />
     );
@@ -167,6 +245,8 @@ export default function V3Study({
     <V3Steps
       key={progress.editPass}
       onEdit={edit}
+      onHistory={openHistory}
+      onRestart={restart}
       progress={progress}
       setProgress={(update) =>
         setProgress((current) => {

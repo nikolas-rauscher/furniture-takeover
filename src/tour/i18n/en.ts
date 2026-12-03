@@ -377,6 +377,18 @@ export const EN = {
     },
   },
   v3: {
+    history: {
+      title: "My answers",
+      again: "Start another survey",
+      hint: "These responses are saved in this browser.",
+      empty: "No previous responses in this browser.",
+      remove: "Delete response",
+      confirm: "Permanently delete this response and its survey data?",
+      failed: "The response could not be deleted. Try again.",
+      removed: "Response deleted.",
+      removing: "Deleting…",
+      undated: "Earlier response",
+    },
     sections: {
       "last-time": "Your experience",
       home: "You right now",

@@ -55,6 +55,7 @@ export default function V3Start({
   deleteBy,
   updated,
   onAgree,
+  onHistory,
   onShowPitch,
 }: {
   contact: string;
@@ -62,6 +63,7 @@ export default function V3Start({
   /** A session of an earlier wording was set aside, so the survey starts again. */
   updated: boolean;
   onAgree: () => void;
+  onHistory?: () => void;
   onShowPitch: () => void;
 }) {
   const { common, v3 } = useTourText();
@@ -93,6 +95,11 @@ export default function V3Start({
         </p>
       )}
       <SaveDetails contact={contact} deleteBy={deleteBy} />
+      {onHistory && (
+        <Button className="button quiet" onClick={onHistory}>
+          {v3.history.title}
+        </Button>
+      )}
     </StudyShell>
   );
 }

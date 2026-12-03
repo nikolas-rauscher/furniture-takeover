@@ -390,6 +390,18 @@ export const FR: TourText = {
     },
   },
   v3: {
+    history: {
+      title: "Mes réponses",
+      again: "Remplir à nouveau le questionnaire",
+      hint: "Ces réponses sont enregistrées dans ce navigateur.",
+      empty: "Aucune réponse précédente dans ce navigateur.",
+      remove: "Supprimer les réponses",
+      confirm: "Supprimer définitivement cette participation et ses données ?",
+      failed: "Impossible de supprimer les réponses. Réessaie.",
+      removed: "Réponses supprimées.",
+      removing: "Suppression…",
+      undated: "Participation précédente",
+    },
     sections: {
       "last-time": "Ton expérience",
       home: "Toi en ce moment",

@@ -149,6 +149,8 @@ export default function V3Steps({
   contact,
   onShowPitch,
   onEdit,
+  onHistory,
+  onRestart,
 }: {
   progress: V3Progress;
   setProgress: (transform: Transform) => void;
@@ -156,6 +158,8 @@ export default function V3Steps({
   contact: string;
   onShowPitch: () => void;
   onEdit: () => void;
+  onHistory: () => void;
+  onRestart: () => void;
 }) {
   const text = useTourText();
   const steps = visibleV3Steps(progress.answers);
@@ -301,6 +305,8 @@ export default function V3Steps({
     onMood: setMood,
     onShowPitch,
     onEdit,
+    onHistory,
+    onRestart,
   };
 
   // Number keys pick answers and Enter moves on, as long as no control has the key.

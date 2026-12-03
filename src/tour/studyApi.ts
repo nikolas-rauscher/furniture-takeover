@@ -6,6 +6,7 @@ import {
   studyEventsSchema,
   studyPilotSchema,
   studyStartSchema,
+  studyWithdrawalSchema,
   type StudyAnswer,
   type StudyConfig,
   type StudyContact,
@@ -124,5 +125,13 @@ export function sendPilot(pilot: StudyPilot) {
     STUDY_ROUTES.pilot,
     studyPilotSchema.parse(pilot),
     "send the pilot sign-up",
+  );
+}
+
+export function withdrawStudy(session: string) {
+  return post(
+    STUDY_ROUTES.withdrawals,
+    studyWithdrawalSchema.parse({ session }),
+    "remove the survey answers",
   );
 }

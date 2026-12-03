@@ -46,4 +46,6 @@ export type StepContext = {
   onMood: (mood: PakoMood) => void;
   onShowPitch: () => void;
   onEdit: () => void;
+  onHistory: () => void;
+  onRestart: () => void;
 };

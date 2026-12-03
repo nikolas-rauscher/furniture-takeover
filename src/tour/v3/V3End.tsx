@@ -127,6 +127,16 @@ export default function V3End({ context }: { context: StepContext }) {
       <Button className="button secondary" onClick={context.onEdit}>
         {v3.end.edit}
       </Button>
+      <Button className="button secondary" onClick={context.onHistory}>
+        {v3.history.title}
+      </Button>
+      <Button
+        className="button primary"
+        onClick={context.onRestart}
+        disabled={context.save.unsaved.length > 0}
+      >
+        {v3.history.again}
+      </Button>
       <ShareBlock context={context} />
     </div>
   );

@@ -388,6 +388,19 @@ export const DE: TourText = {
     },
   },
   v3: {
+    history: {
+      title: "Meine Antworten",
+      again: "Umfrage erneut ausfüllen",
+      hint: "Diese Antworten sind in diesem Browser gespeichert.",
+      empty: "In diesem Browser sind keine früheren Antworten gespeichert.",
+      remove: "Antworten löschen",
+      confirm: "Diesen Durchlauf und seine Umfragedaten endgültig löschen?",
+      failed:
+        "Die Antworten konnten nicht gelöscht werden. Versuche es erneut.",
+      removed: "Antworten gelöscht.",
+      removing: "Wird gelöscht …",
+      undated: "Früherer Durchlauf",
+    },
     sections: {
       "last-time": "Deine Erfahrung",
       home: "Du im Moment",

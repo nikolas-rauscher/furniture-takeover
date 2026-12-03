@@ -736,3 +736,30 @@
     height: 26px;
   }
 }
+
+.tour-history {
+  display: grid;
+  gap: 12px;
+  width: 100%;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.tour-history-entry > summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+
+.tour-history-entry dl {
+  display: grid;
+  gap: 16px;
+  margin-block: 16px;
+}
+
+.tour-history-entry dt {
+  font-weight: 650;
+}
+
+.tour-history-entry dd {
+  margin-inline-start: 0;
+}

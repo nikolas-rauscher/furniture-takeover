@@ -9,7 +9,7 @@ import {
   sendPilot,
   startSession,
 } from "../studyApi.ts";
-import { PILOT_KEY, type V3Progress } from "./v3Progress.ts";
+import { PILOT_KEY, wasRemoved, type V3Progress } from "./v3Progress.ts";
 
 export const SESSION_KEY = "session";
 const EVENTS_KEY = /^events-(\d+)-(\d+)$/;
@@ -69,12 +69,20 @@ function answerJob(progress: V3Progress, step: string): SaveJob {
 }
 
 /** The request behind one unsaved key of the participant's progress. */
-export function v3Job(progress: V3Progress, key: string): SaveJob {
+function buildJob(progress: V3Progress, key: string): SaveJob {
   if (key === SESSION_KEY) return sessionJob(progress);
   if (key === PILOT_KEY) return pilotJob(progress);
   const range = EVENTS_KEY.exec(key);
   if (range) return eventsJob(progress, Number(range[1]), Number(range[2]));
   return answerJob(progress, key);
+}
+
+export function v3Job(progress: V3Progress, key: string): SaveJob {
+  const job = buildJob(progress, key);
+  return {
+    ...job,
+    send: () => (wasRemoved(progress.session) ? Promise.resolve() : job.send()),
+  };
 }
 
 /** The events not yet queued, in batches the server accepts, up to its limit per session. */
@@ -87,7 +95,10 @@ export function eventJobs(progress: V3Progress): SaveJob[] {
     from += STUDY_EVENTS_PER_BATCH
   )
     jobs.push(
-      eventsJob(progress, from, Math.min(from + STUDY_EVENTS_PER_BATCH, end)),
+      v3Job(
+        progress,
+        eventsKey(from, Math.min(from + STUDY_EVENTS_PER_BATCH, end)),
+      ),
     );
   return jobs;
 }

@@ -26,7 +26,8 @@ import {
 } from "./v3Flow.ts";
 import { eventJobs, v3Job } from "./v3Jobs.ts";
 import {
-  finishedStudy,
+  historyV3,
+  removeV3,
   loadV3,
   storeV3,
   type V3Answer,
@@ -780,6 +781,11 @@ test("reopening a completed survey keeps the session, ranks, first choices and p
   function storage() {
     const items = new Map<string, string>();
     return {
+      get length() {
+        return items.size;
+      },
+      key: (index: number) => [...items.keys()][index] ?? null,
+      removeItem: (key: string) => items.delete(key),
       getItem: (key: string) => items.get(key) ?? null,
       setItem: (key: string, value: string) => items.set(key, value),
     };
@@ -808,9 +814,9 @@ test("reopening a completed survey keeps the session, ranks, first choices and p
     "end",
   );
   storeV3({ progress, unsaved: [] });
-  assert.equal(finishedStudy(), null);
+  assert.deepEqual(historyV3(), []);
   storeV3({ progress: completed, unsaved: ["pay-model", "pilot"] });
-  const saved = finishedStudy()?.stored;
+  const saved = historyV3()[0];
   assert.ok(saved);
   assert.equal(saved.progress.pilot, null);
   assert.deepEqual(saved.unsaved, ["pay-model"]);
@@ -825,13 +831,24 @@ test("reopening a completed survey keeps the session, ranks, first choices and p
   assert.deepEqual(reopened.progress.orders, completed.orders);
   // An older tab finishing a save keeps its own tab state but cannot overwrite the new editing pass.
   storeV3({ progress: completed, unsaved: [] });
-  assert.deepEqual(finishedStudy()?.stored, reopened);
+  assert.deepEqual(historyV3()[0], reopened);
   assert.throws(() =>
     reopenFinished({
       ...saved,
       progress: { ...saved.progress, version: "v4-2" },
     }),
   );
-  localStorage.setItem("takeover-study-finished", new Date(0).toISOString());
-  assert.deepEqual(finishedStudy(), { version: "unknown", stored: null });
+  // A previous single-response browser copy coexists with new attempts.
+  const other = {
+    ...reopened,
+    progress: { ...reopened.progress, session: "another-session" },
+  };
+  localStorage.setItem("takeover-study-finished", JSON.stringify(other));
+  assert.equal(historyV3().length, 2);
+  removeV3(other.progress.session);
+  storeV3(other);
+  assert.deepEqual(historyV3(), [reopened]);
+  removeV3(reopened.progress.session);
+  assert.equal(loadV3(progress.source).stored, null);
+  assert.deepEqual(historyV3(), []);
 });
