@@ -6,6 +6,7 @@ import Confetti from "@/components/onboarding/Confetti";
 import type { GuideBubble } from "@/components/onboarding/Guide";
 import type { PakoMood } from "@/components/onboarding/storyTypes";
 import { orderOptions } from "../optionOrder";
+import { takeoverAppUrl } from "../site";
 import { CONTACT_KEY, saveJob } from "../studyJobs";
 import {
   answersOffPath,
@@ -276,7 +277,7 @@ export default function StudySteps({
     if (step.kind === "end")
       return (
         <>
-          <a className="button primary large" href="/">
+          <a className="button primary large" href={takeoverAppUrl}>
             {text.common.openApp}
           </a>
           <Button className="button quiet large" onClick={copy}>

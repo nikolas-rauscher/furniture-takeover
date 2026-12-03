@@ -1,6 +1,7 @@
 node_modules
 *.nosync
 dist/
+/dist-study/
 .DS_Store
 .qa/
 .env

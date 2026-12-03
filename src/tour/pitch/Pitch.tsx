@@ -14,6 +14,7 @@ import { SceneDirector } from "../device/sceneDirector";
 import type { TourScene } from "../device/sceneMessages";
 import LanguageSwitch from "../i18n/LanguageSwitch";
 import { useTourText } from "../i18n/TourLanguage";
+import { takeoverAppUrl } from "../site";
 import type { TourText } from "../i18n/en";
 import type { TourLook } from "../tourLook";
 import { V3_MINUTES } from "../v3/v3Script";
@@ -160,7 +161,7 @@ function Hero({ look }: { look: TourLook }) {
           <Button className="button primary large" onClick={scrollToTour}>
             {pitch.seeHow}
           </Button>
-          <a className="button secondary large" href="/">
+          <a className="button secondary large" href={takeoverAppUrl}>
             {common.openApp}
           </a>
         </div>

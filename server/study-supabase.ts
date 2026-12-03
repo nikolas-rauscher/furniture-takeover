@@ -33,10 +33,18 @@ export function createSupabaseStudyStore(
   url: string,
   secretKey: string,
 ): StudyStore {
+  const headers: Record<string, string> = {
+    apikey: secretKey,
+    "Content-Type": "application/json",
+  };
+  // Hosted Edge Functions also receive the legacy service-role JWT.
+  if (secretKey.split(".").length === 3) {
+    headers.Authorization = `Bearer ${secretKey}`;
+  }
   async function call(name: string, args: Record<string, unknown>) {
     const response = await fetch(`${url}/rest/v1/rpc/${name}`, {
       method: "POST",
-      headers: { apikey: secretKey, "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(args),
       redirect: "error",
       signal: AbortSignal.timeout(10_000),

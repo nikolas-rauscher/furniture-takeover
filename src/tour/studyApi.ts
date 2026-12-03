@@ -73,8 +73,16 @@ export function retryDelayMs(attempt: number, error: Error): number {
   return RETRY_BASE_MS * 2 ** (attempt - 1);
 }
 
+function requestStudy(route: string, options?: RequestInit) {
+  const edgeUrl = import.meta.env?.VITE_STUDY_EDGE_URL;
+  if (!edgeUrl) return fetch(route, options);
+  const headers = new Headers(options?.headers);
+  headers.set("apikey", import.meta.env.VITE_STUDY_PUBLISHABLE_KEY);
+  return fetch(`${edgeUrl}${route}`, { ...options, headers });
+}
+
 async function post(route: string, body: unknown, what: string) {
-  const response = await fetch(route, {
+  const response = await requestStudy(route, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -83,7 +91,7 @@ async function post(route: string, body: unknown, what: string) {
 }
 
 export async function readStudyConfig(): Promise<StudyConfig> {
-  const response = await fetch(STUDY_ROUTES.config);
+  const response = await requestStudy(STUDY_ROUTES.config);
   if (!response.ok) throw await failure(response, "read the study's setup");
   return studyConfigSchema.parse(await response.json());
 }
