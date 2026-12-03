@@ -21,7 +21,7 @@ body { font-family: "DM Sans", Arial, sans-serif; color: var(--ink); background:
 .col { display: flex; flex-direction: column; gap: 28px; }
 .grow { flex: 1; }
 .eyebrow { font-size: 36px; font-weight: 700; letter-spacing: 5px; text-transform: uppercase; color: var(--blue); }
-.h { font-size: 80px; font-weight: 700; letter-spacing: -2px; line-height: 1.08; }
+.h { font-size: 80px; font-weight: 700; letter-spacing: -2px; line-height: 1.08; text-wrap: balance; }
 .h3 { font-size: 48px; font-weight: 700; line-height: 1.15; }
 .body { font-size: 38px; line-height: 1.4; color: var(--soft); }
 .small { font-size: 32px; line-height: 1.4; color: var(--muted); }
@@ -40,15 +40,29 @@ body { font-family: "DM Sans", Arial, sans-serif; color: var(--ink); background:
 .chip { font-size: 34px; font-weight: 700; padding: 10px 32px; border-radius: 60px; color: var(--bg); white-space: nowrap; }
 .chip.ok { background: var(--ok); } .chip.mid { background: var(--mid); } .chip.no { background: var(--no); }
 .chip.desc { background: var(--bg); color: var(--soft); border: 4px solid var(--mid); }
-.phone { width: 270px; height: 585px; flex: none; border: 10px solid var(--ink); border-radius: 54px; overflow: hidden; background: var(--bg); }
-.phone img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.shot { width: 520px; height: 500px; object-fit: contain; display: block; }
+/* Every screenshot sits in the same phone, which rises from the bottom edge of its card: large screens without extra height. */
+.card.rise { padding-bottom: 0; overflow: hidden; }
+.phone { position: relative; min-height: 0; border: 12px solid var(--ink); border-bottom: 0; border-radius: 68px 68px 0 0; padding-top: 58px; overflow: hidden; background: var(--bg); }
+.phone::before { content: ""; position: absolute; top: 14px; left: 50%; width: 132px; height: 38px; margin-left: -66px; border-radius: 19px; background: var(--ink); }
+.phone img { position: absolute; top: 58px; left: 0; width: 100%; display: block; } /* absolute, so the screenshot never sets the card height */
+.screens { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: auto auto 1fr; grid-auto-flow: column; column-gap: 56px; }
+.screens .body { margin: 6px 0 30px; }
+.idea .head { display: flex; flex-direction: column; gap: 44px; }
+.pako .phone { width: 505px; flex: none; align-self: stretch; }
+/* Variants B and C: the whole phone stands inside the card, with a home bar at the bottom. */
+.whole-idea .idea, .whole-pako .pako { padding-bottom: 70px; }
+.whole-idea .idea .phone, .whole-pako .pako .phone { border-bottom: 12px solid var(--ink); border-radius: 68px; }
+.whole-idea .idea .phone::after, .whole-pako .pako .phone::after { content: ""; position: absolute; z-index: 1; bottom: 14px; left: 50%; width: 120px; height: 8px; margin-left: -60px; border-radius: 4px; background: var(--ink); }
+.whole-idea .idea .head { flex-direction: row; align-items: baseline; gap: 40px; }
+.whole-idea .idea .screens { text-align: center; }
+.whole-idea .idea .phone { justify-self: center; height: 100%; aspect-ratio: 0.48; }
+.whole-pako .pako .phone { width: 352px; }
 .hyp { background: var(--card); border: 3px solid var(--line); border-radius: 44px; box-shadow: 0 10px 0 var(--lip); padding: 46px 56px; display: flex; flex-direction: column; gap: 12px; }
 .rule { font-size: 32px; line-height: 1.4; color: var(--muted); }
 .rule b.ok { color: var(--ok); } .rule b.no { color: var(--no); }
 </style>
 </head>
-<body>
+<body class="{{variant}}">
 <div class="page">
 
 <!-- Header -->
@@ -63,38 +77,37 @@ body { font-family: "DM Sans", Arial, sans-serif; color: var(--ink); background:
 </div>
 
 <!-- Problem and idea -->
-<div class="row" style="align-items:stretch">
+<div class="row" style="align-items:stretch; height:1065px">
 <div class="card alt" style="width:1060px">
 <p class="eyebrow">1 · The problem</p>
 <h2 class="h">Passing on used things stalls in three places</h2>
-<div class="col" style="gap:40px">
+<div class="col grow" style="gap:60px; justify-content:center">
 <div class="row" style="gap:34px; align-items:center"><div class="tile">{{icon:Search}}</div><div class="col" style="gap:4px"><p class="h3">Finding</p><p class="body">Someone who wants it nearby.</p></div></div>
 <div class="row" style="gap:34px; align-items:center"><div class="tile">{{icon:Camera}}</div><div class="col" style="gap:4px"><p class="h3">Listing</p><p class="body">Photos, a description, a price.</p></div></div>
 <div class="row" style="gap:34px; align-items:center"><div class="tile sky">{{icon:MessageCircle}}</div><div class="col" style="gap:4px"><p class="h3">Coordination</p><p class="body">Replies and a time for the pickup.</p></div></div>
 </div>
 </div>
-<div class="card grow">
-<p class="eyebrow">2 · The idea</p>
-<h2 class="h">takeover, with an assistant</h2>
-<div class="row" style="gap:40px; justify-content:space-between">
-<div class="col" style="gap:18px; width:520px"><img class="shot" src="img/phone-sell.png" alt="Sell screen"><p class="h3">Sell from a photo</p><p class="body">Pako drafts the listing.</p></div>
-<div class="col" style="gap:18px; width:520px"><img class="shot" src="img/phone-find.png" alt="Browse screen"><p class="h3">Find nearby</p><p class="body">Listings from students nearby.</p></div>
-<div class="col" style="gap:18px; width:520px"><div style="width:520px; height:500px; display:flex; align-items:center; justify-content:center"><img style="width:270px; height:482px; object-fit:contain; border:8px solid #292929; border-radius:30px; background:#fbfbf9" src="img/scene-pickup.png" alt="Pickup booked and done"></div><p class="h3">Agree on a pickup</p><p class="body">Pako drafts replies; you send.</p></div>
+<div class="card grow rise idea">
+<div class="head"><p class="eyebrow">2 · The idea</p><h2 class="h">takeover, with an assistant</h2></div>
+<div class="screens">
+<p class="h3">Sell from a photo</p><p class="body">Pako drafts the listing.</p><div class="phone"><img src="img/screen-sell.png" alt="New listing: Pako asks for photos and drafts the listing"></div>
+<p class="h3">Find nearby</p><p class="body">Pako searches near you.</p><div class="phone"><img src="img/screen-find.png" alt="Search: tell Pako what you need; listings nearby"></div>
+<p class="h3">Agree on a pickup</p><p class="body">Pako drafts, you send.</p><div class="phone"><img src="img/screen-pickup.png" alt="Pickup booked, on my way, done"></div>
 </div>
 </div>
 </div>
 
 <!-- Pako and tests -->
 <div class="row" style="align-items:stretch">
-<div class="card sky" style="width:1340px; flex-direction:row; gap:56px; align-items:center">
-<div class="col grow" style="gap:36px">
+<div class="card sky rise pako" style="width:1340px; flex-direction:row; gap:56px; align-items:center">
+<div class="col grow" style="gap:36px; padding-bottom:70px">
 <p class="eyebrow">3 · Pako, the agent</p>
 <h2 class="h">It drafts, you decide</h2>
 <div class="row" style="gap:28px; align-items:flex-start"><p class="num">1</p><p class="body grow">Reads each reply and drafts the next message.</p></div>
 <div class="row" style="gap:28px; align-items:flex-start"><p class="num">2</p><p class="body grow">Concept: both Pakos match free times.</p></div>
 <div class="row" style="gap:28px; align-items:flex-start"><p class="num">3</p><p class="body grow">Concept: requests that reach students nearby.</p></div>
 </div>
-<div class="phone"><img src="img/walk-18a.png" alt="Practice chat: Pako drafts a confirmation"></div>
+<div class="phone"><img src="img/screen-chat.png" alt="Practice chat: Pako drafts a confirmation"></div>
 </div>
 <div class="card grow">
 <p class="eyebrow">4 · What we tested</p>
@@ -126,7 +139,7 @@ body { font-family: "DM Sans", Arial, sans-serif; color: var(--ink); background:
 
 <!-- Footer -->
 <div class="row" style="align-items:center; gap:70px; margin-top:auto">
-<div class="col grow" style="gap:12px; max-width:1500px"><p class="h3">Next: <span class="ph">[pilot, place and date]</span></p><p class="small">Limits: self-reported answers; small samples, partly course peers; stated, not observed use; example prices.</p></div>
+<div class="col grow" style="gap:12px; max-width:1900px"><p class="h3">Next: <span class="ph">[pilot, place and date]</span></p><p class="small">Limits: self-reported answers; small samples, partly course peers; stated, not observed use; example prices.</p></div>
 <div class="row" style="gap:40px; align-items:center">
 <div style="background:var(--card); border:3px solid var(--line); border-radius:36px; box-shadow:0 10px 0 var(--lip); padding:18px; width:230px; height:230px">{{svg:qr}}</div>
 <div class="col" style="gap:12px; width:560px"><p class="h3">Try the app</p><p class="small">Scan to open takeover</p><p class="small nowrap" style="color:var(--blue); font-weight:700">takeover-qp4q.onrender.com</p></div>

@@ -61,9 +61,11 @@ export async function launch(port = 9333) {
       const result = await send("Page.printToPDF", params);
       writeFileSync(path, Buffer.from(result.data, "base64"));
     },
-    close() {
+    async close() {
       ws.close();
+      const exited = new Promise((resolve) => chrome.once("exit", resolve));
       chrome.kill();
+      await exited; // so the next render can take the same port
     },
   };
 }

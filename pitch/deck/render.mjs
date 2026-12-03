@@ -12,4 +12,4 @@ for (const file of readdirSync(dir).filter((f) => f.endsWith(".html")).sort()) {
   console.log(file, JSON.stringify(over));
   await p.shot(fileURLToPath(new URL(file.replace(".html", ".png"), dir)));
 }
-p.close();
+await p.close();

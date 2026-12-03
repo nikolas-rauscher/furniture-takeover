@@ -2,9 +2,12 @@ import { readFileSync } from "node:fs";
 import jsQR from "jsqr";
 import { PNG } from "pngjs";
 
-// Decodes the QR codes on the poster preview and the closing slide; both must open the app.
+// Decodes the QR codes on each poster variant and the closing slide; all must open the app.
+const poster = [0.45, 0.9, 0.8, 0.995]; // the footer around the QR code
 const checks = [
-  ["../poster/poster-preview.png", [0.53, 0.91, 0.63, 0.99]],
+  ["../poster/poster-a.png", poster],
+  ["../poster/poster-b.png", poster],
+  ["../poster/poster-c.png", poster],
   ["../deck/preview/19-close.png", [0.0, 0.4, 0.25, 0.85]],
 ];
 

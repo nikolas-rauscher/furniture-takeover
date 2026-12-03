@@ -11,10 +11,18 @@ Survey answers are not in this repository. They are personal data and are delete
 
 Edit `poster/poster.src.html`. Placeholders such as `{{svg:pako-wave}}` and `{{icon:Search}}` are filled in by `build.py` from `assets/` and `poster/icons-poster.json`.
 
+There are three variants of the phone screenshots, built from the same source:
+
+- `a` half phones: each phone rises from the bottom edge of its card, so the screens are large.
+- `b` whole phones in sections 2 and 3, smaller.
+- `c` half phones in section 2, a whole phone in section 3.
+
 ```sh
 cd pitch
-npm run poster   # poster.html, poster-preview.png and CS500_Group01_Poster.pdf
+npm run poster   # poster-a.pdf, poster-b.pdf, poster-c.pdf and a PNG preview of each
 ```
+
+`poster/variants.png` shows the three side by side. Once the team has chosen, that variant is submitted as `CS500_Group01_Poster.pdf`. The screenshots in `poster/img/` are cropped to the screen, without status bar or device frame; the phone is drawn in CSS.
 
 `render.mjs` prints the position of each section and lists elements that run into the page margin (`over`). The page is 3179 × 4494 px and prints at 841 × 1189 mm.
 

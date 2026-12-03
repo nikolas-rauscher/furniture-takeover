@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Demo Day poster and pitch deck for takeover (CS-500).",
   "scripts": {
-    "poster": "cd poster && python3 build.py && node render.mjs",
+    "poster": "cd poster && for v in a b c; do python3 build.py $v && node render.mjs $v || exit 1; done",
     "deck": "cd deck && python3 preview.py && node render.mjs",
     "qr": "node tools/qrcheck.mjs"
   },
