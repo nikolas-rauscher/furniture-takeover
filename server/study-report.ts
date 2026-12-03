@@ -6,7 +6,6 @@ import {
   STUDY_BUYING_ROLES,
   STUDY_PILOT_ROLES,
   STUDY_SELLING_ROLES,
-  STUDY_REPORT_MIN_CELL,
   STUDY_V3_CORE_SCREENS,
   type StudyReport,
 } from "../shared/study.ts";
@@ -59,10 +58,6 @@ const isParticipantText = (answer: Answer) =>
   answer.text !== "" &&
   !(answer.step === "draft" && answer.chosen.includes("sent-unchanged"));
 
-/** A count between 1 and the minimum is hidden, so a small group cannot be singled out. */
-const shown = (count: number) =>
-  count > 0 && count < STUDY_REPORT_MIN_CELL ? null : count;
-
 function countBy<Item>(items: readonly Item[], keys: (item: Item) => string[]) {
   const counts = new Map<string, number>();
   for (const item of items)
@@ -101,10 +96,10 @@ function days(sessions: readonly Session[], sources: string[]) {
     const perSource = countBy(started, (session) => [session.source]);
     return {
       day,
-      total: shown(started.length),
+      total: started.length,
       sources: sources.map((source) => ({
         source,
-        count: shown(perSource.get(source) ?? 0),
+        count: perSource.get(source) ?? 0,
       })),
     };
   });
@@ -135,13 +130,16 @@ function optionCounts(step: string, rows: Answer[]) {
     step === "pay-model" && rows.some((row) => row.chosen.length > 1);
   if (!ranked)
     return byCount(countBy(rows, (row) => row.chosen)).map(
-      ([option, count]) => ({ option, count: shown(count) }),
+      ([option, count]) => ({
+        option,
+        count,
+      }),
     );
   return Array.from(
     { length: Math.max(...rows.map((row) => row.chosen.length)) },
     (_, index) =>
       byCount(countBy(rows, (row) => row.chosen.slice(index, index + 1))).map(
-        ([option, count]) => ({ option, rank: index + 1, count: shown(count) }),
+        ([option, count]) => ({ option, rank: index + 1, count }),
       ),
   ).flat();
 }
@@ -153,7 +151,7 @@ function questions(answers: readonly Answer[]) {
     const rows = bySteps.get(step) ?? [];
     return {
       step,
-      answered: shown(rows.length),
+      answered: rows.length,
       options: optionCounts(step, rows),
     };
   });
@@ -186,13 +184,12 @@ function ladder(sessions: readonly Session[], answers: readonly Answer[]) {
     session.shown.includes(`pack-chf-${STUDY_PACK_START}`),
   ).length;
   return {
-    entered: shown(entered),
+    entered,
     prices: STUDY_PACK_PRICES.map((price) => ({
       price,
-      yes: shown(
+      yes:
         yesAt(answers, price) +
-          (price < STUDY_PACK_START ? yesAt(answers, STUDY_PACK_START) : 0),
-      ),
+        (price < STUDY_PACK_START ? yesAt(answers, STUDY_PACK_START) : 0),
     })),
   };
 }
@@ -208,10 +205,8 @@ function pilot(forms: StudyReportRows["pilot"]) {
     places: STUDY_PILOT_PLACES.map((place) => {
       const here = early.filter((form) => form.place === place);
       const naming = (roles: readonly string[]) =>
-        shown(
-          here.filter((form) => form.roles.some((role) => roles.includes(role)))
-            .length,
-        );
+        here.filter((form) => form.roles.some((role) => roles.includes(role)))
+          .length;
       return {
         place,
         sellers: naming(STUDY_SELLING_ROLES),
@@ -253,7 +248,7 @@ export function buildStudyReport(
   return {
     versions,
     version,
-    minCell: STUDY_REPORT_MIN_CELL,
+    minCell: 1,
     totals: {
       started: sessions.length,
       completed: sessions.filter((session) => session.completed).length,
@@ -263,12 +258,9 @@ export function buildStudyReport(
     days: days(sessions, sources),
     funnel: coreScreens(version).map((step) => ({
       step,
-      reached: shown(reached.get(step) ?? 0),
+      reached: reached.get(step) ?? 0,
     })),
-    dropOff: byCount(left).map(([step, count]) => ({
-      step,
-      count: shown(count),
-    })),
+    dropOff: byCount(left).map(([step, count]) => ({ step, count })),
     questions: questions(answers),
     texts: texts(answers),
     ladder: ladder(sessions, answers),

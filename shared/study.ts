@@ -261,12 +261,7 @@ export const STUDY_PACK_PRICES = [2, 5, 8] as const;
 /** Every participant is asked this price first. */
 export const STUDY_PACK_START = 5;
 
-/** On the results page, a breakdown cell with fewer answers than this is hidden. */
-export const STUDY_REPORT_MIN_CELL = 5;
-
 const count = z.number().int().min(0);
-/** A breakdown count; null when it lies between 1 and the minimum, so it stays hidden. */
-const cell = count.nullable();
 
 /** Aggregates of one v3 wording version for the admin results page; nothing per person. */
 export const studyReportSchema = z.strictObject({
@@ -274,7 +269,8 @@ export const studyReportSchema = z.strictObject({
   versions: z.array(z.string()),
   /** The version counted below; null before the first v3 session. */
   version: z.string().nullable(),
-  minCell: z.number().int().min(1),
+  /** Kept for already-loaded admin clients. All counts are returned. */
+  minCell: z.literal(1),
   totals: z.strictObject({ started: count, completed: count, ended: count }),
   /** The channels with sessions, in the order the day rows list them. */
   sources: z.array(z.string()),
@@ -282,26 +278,23 @@ export const studyReportSchema = z.strictObject({
   days: z.array(
     z.strictObject({
       day: z.iso.date(),
-      total: cell,
-      sources: z.array(z.strictObject({ source: z.string(), count: cell })),
+      total: count,
+      sources: z.array(z.strictObject({ source: z.string(), count })),
     }),
   ),
   /** Sessions that were shown each core screen, in the order of the survey. */
-  funnel: z.array(z.strictObject({ step: stepId, reached: cell })),
+  funnel: z.array(z.strictObject({ step: stepId, reached: count })),
   /** Sessions that left before the core was saved, by the last screen they saw. */
-  dropOff: z.array(z.strictObject({ step: stepId, count: cell })),
-  /**
-   * Counts per option; `answered` is the denominator, skips excluded. A denominator
-   * is a breakdown too, so it is hidden like the counts.
-   */
+  dropOff: z.array(z.strictObject({ step: stepId, count })),
+  /** Counts per option, with skips excluded from `answered`. */
   questions: z.array(
     z.strictObject({
       step: stepId,
-      answered: cell,
+      answered: count,
       options: z.array(
         z.strictObject({
           option: answerOption,
-          count: cell,
+          count,
           rank: z.number().int().positive().optional(),
         }),
       ),
@@ -314,11 +307,11 @@ export const studyReportSchema = z.strictObject({
    * counts as yes at CHF 2. Someone who left at a price or was not sure counts as not yes.
    */
   ladder: z.strictObject({
-    entered: cell,
+    entered: count,
     prices: z.array(
       z.strictObject({
         price: z.union(STUDY_PACK_PRICES.map((price) => z.literal(price))),
-        yes: cell,
+        yes: count,
       }),
     ),
   }),
@@ -335,9 +328,9 @@ export const studyReportSchema = z.strictObject({
     places: z.array(
       z.strictObject({
         place: z.enum(STUDY_PILOT_PLACES),
-        sellers: cell,
-        buyers: cell,
-        undecided: cell,
+        sellers: count,
+        buyers: count,
+        undecided: count,
       }),
     ),
   }),

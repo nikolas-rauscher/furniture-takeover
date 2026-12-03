@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { STUDY_REPORT_MIN_CELL } from "../shared/study.ts";
 import { buildStudyReport, type StudyReportRows } from "./study-report.ts";
 
 type Session = StudyReportRows["sessions"][number];
@@ -25,26 +24,26 @@ const rows = (overrides: Partial<StudyReportRows> = {}): StudyReportRows => ({
   ...overrides,
 });
 
-test("counts between 1 and the minimum are hidden; zero and larger counts show", () => {
+test("day, channel and funnel counts are exact, including small groups and zero", () => {
   const report = buildStudyReport(
     rows({
       sessions: [
-        ...times(STUDY_REPORT_MIN_CELL, () => session()),
+        ...times(5, () => session()),
         ...times(2, () => session({ source: "fmel-vortex" })),
       ],
     }),
     null,
   );
-  assert.equal(report.totals.started, STUDY_REPORT_MIN_CELL + 2);
+  assert.equal(report.totals.started, 7);
   assert.deepEqual(report.sources, ["moodle", "fmel-vortex"]);
   assert.deepEqual(report.days[0].sources, [
-    { source: "moodle", count: STUDY_REPORT_MIN_CELL },
-    { source: "fmel-vortex", count: null },
+    { source: "moodle", count: 5 },
+    { source: "fmel-vortex", count: 2 },
   ]);
   const reached = Object.fromEntries(
     report.funnel.map(({ step, reached }) => [step, reached]),
   );
-  assert.equal(reached.who, STUDY_REPORT_MIN_CELL + 2);
+  assert.equal(reached.who, 7);
   assert.equal(reached.draft, 0);
 });
 
@@ -127,7 +126,7 @@ test("drop-off counts the last screen of sessions that did not finish the core",
   );
   assert.deepEqual(report.dropOff, [
     { step: "draft", count: 5 },
-    { step: "idle-why", count: null },
+    { step: "idle-why", count: 1 },
   ]);
   assert.equal(report.totals.completed, 1);
 });
@@ -174,35 +173,34 @@ test("the form at the end counts each tick; those who try early are counted per 
   );
   assert.deepEqual(
     pilot.places.find(({ place }) => place === "vortex"),
-    { place: "vortex", sellers: 5, buyers: null, undecided: 0 },
+    { place: "vortex", sellers: 5, buyers: 1, undecided: 0 },
   );
   assert.deepEqual(
     pilot.places.find(({ place }) => place === "flat"),
     // One form who would buy and give away counts on both sides.
-    { place: "flat", sellers: null, buyers: null, undecided: null },
+    { place: "flat", sellers: 1, buyers: 1, undecided: 1 },
   );
 });
 
-test("a question's denominator from 1 to the minimum is hidden like its counts", () => {
+test("a question with two answers reports both option counts and its denominator", () => {
   const answer = (chosen: string) => ({
     version: "v3-2",
     step: "pack-chf-2",
     chosen: [chosen],
     text: "",
   });
-  const few = buildStudyReport(
+  const report = buildStudyReport(
     rows({ sessions: [session()], answers: [answer("yes"), answer("no")] }),
     null,
   );
-  assert.equal(few.questions[0].answered, null);
-  const many = buildStudyReport(
-    rows({
-      sessions: [session()],
-      answers: times(STUDY_REPORT_MIN_CELL, () => answer("no")),
-    }),
-    null,
-  );
-  assert.equal(many.questions[0].answered, STUDY_REPORT_MIN_CELL);
+  assert.deepEqual(report.questions[0], {
+    step: "pack-chf-2",
+    answered: 2,
+    options: [
+      { option: "no", count: 1 },
+      { option: "yes", count: 1 },
+    ],
+  });
 });
 
 test("the ladder counts everyone who entered it, with the answers it implies", () => {
@@ -239,7 +237,7 @@ test("the ladder counts everyone who entered it, with the answers it implies", (
     prices: [
       { price: 2, yes: 11 },
       { price: 5, yes: 6 },
-      { price: 8, yes: null },
+      { price: 8, yes: 1 },
     ],
   });
 });
@@ -270,13 +268,13 @@ test("pricing rankings count each position and keep older single-choice results 
     report.questions[0].options.filter((option) => option.rank === 1),
     [
       { option: "credits", rank: 1, count: 5 },
-      { option: "monthly", rank: 1, count: null },
+      { option: "monthly", rank: 1, count: 1 },
     ],
   );
   assert.deepEqual(report.texts[0].texts, ["A day pass"]);
   const earlier = buildStudyReport(reportRows, "v4-2");
   assert.deepEqual(earlier.questions[0].options, [
-    { option: "pack-5", count: null },
+    { option: "pack-5", count: 1 },
   ]);
   const screens = earlier.funnel.map(({ step }) => step);
   assert.equal(screens[screens.indexOf("app-deal") + 1], "max-distance");

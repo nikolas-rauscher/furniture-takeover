@@ -606,7 +606,7 @@ test("the results page is for admins: developer mode in the demo", async (t) => 
   assert.deepEqual(report.questions, [
     { step: "who", answered: 6, options: [{ option: "epfl", count: 6 }] },
   ]);
-  assert.deepEqual(report.dropOff, [{ step: "last-role", count: null }]);
+  assert.deepEqual(report.dropOff, [{ step: "last-role", count: 1 }]);
   const body = JSON.stringify(report);
   assert.ok(sessions.every((session) => !body.includes(session)));
   const unknown = await fetch(`${url}${STUDY_ROUTES.report}?version=v9`, {
