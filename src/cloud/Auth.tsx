@@ -111,12 +111,15 @@ function SignUp({
   email,
   onEmail,
   onSent,
+  onSignedIn,
   onSignIn,
 }: {
   client: SupabaseClient;
   email: string;
   onEmail: (email: string) => void;
   onSent: () => void;
+  /** Without email confirmation, sign-up already returns a session. */
+  onSignedIn: () => void;
   onSignIn: () => void;
 }) {
   const [password, setPassword] = useState("");
@@ -137,7 +140,7 @@ function SignUp({
     if (!universityEmail(email) || !passwordMet) return;
     setBusy(true);
     setError("");
-    const { error: failure } = await client.auth.signUp({
+    const { data, error: failure } = await client.auth.signUp({
       email: email.trim(),
       password,
       options: { emailRedirectTo: location.origin },
@@ -148,7 +151,8 @@ function SignUp({
       setError(signupFailure(failure.code));
       return;
     }
-    onSent();
+    if (data.session) onSignedIn();
+    else onSent();
   }
 
   return (
@@ -544,6 +548,7 @@ export default function Auth({
           email={email}
           onEmail={setEmail}
           onSent={() => setMode("inbox")}
+          onSignedIn={onDone}
           onSignIn={signIn}
         />
       ) : mode === "inbox" ? (
