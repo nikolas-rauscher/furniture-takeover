@@ -285,3 +285,8 @@ section.center {
   overflow: hidden;
   background: var(--bg);
 }
+
+/* The accent statement slide. */
+section.accent {
+  background: var(--blue);
+}

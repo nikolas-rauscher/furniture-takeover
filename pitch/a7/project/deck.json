@@ -15,6 +15,7 @@
   "cover": "cover",
   "order": [
     "cover",
+    "hero",
     "product",
     "pako",
     "progress",
@@ -54,8 +55,8 @@
       "start": "evidence"
     },
     "pitch": {
-      "description": "What takeover is: the app and the Pako idea.",
-      "start": "product"
+      "description": "What takeover is: Pako, the app and the idea.",
+      "start": "hero"
     }
   },
   "faces": {
