@@ -1,19 +1,62 @@
 {
   "v": 5,
-  "createdOnFiles": { "v": 1, "at": "2026-12-06T17:30:00Z" },
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-06T17:30:00Z"
+  },
   "lists": "css",
-  "format": { "v": 1, "shared": ["project/deck.css"] },
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
   "title": "takeover · Assignment 7 decision review",
   "cover": "cover",
-  "order": ["cover", "progress", "test", "readiness", "plan", "decision", "evidence"],
+  "order": [
+    "cover",
+    "product",
+    "pako",
+    "progress",
+    "test",
+    "readiness",
+    "plan",
+    "decision",
+    "evidence"
+  ],
   "sections": {
-    "intro": { "description": "Cover: the question this review answers.", "start": "cover" },
-    "progress": { "description": "1 · A6 decision, direction, roadmap and PRD priorities, and development progress.", "start": "progress" },
-    "test": { "description": "2 · The scenario survey: rules set before launch, results, failures and learning.", "start": "test" },
-    "readiness": { "description": "3 · Readiness Decision Dashboard: evidence, thresholds, gaps and status per pillar.", "start": "readiness" },
-    "plan": { "description": "4 · Next-step plan: three checks before a pilot, and the bounded pilot.", "start": "plan" },
-    "decision": { "description": "5 · Readiness decision, next action, owner and evidence threshold.", "start": "decision" },
-    "appendix": { "description": "Appendix: links to the traceable evidence.", "start": "evidence" }
+    "intro": {
+      "description": "Cover: the question this review answers.",
+      "start": "cover"
+    },
+    "progress": {
+      "description": "1 · A6 decision, direction, roadmap and PRD priorities, and development progress.",
+      "start": "progress"
+    },
+    "test": {
+      "description": "2 · The scenario survey: rules set before launch, results, failures and learning.",
+      "start": "test"
+    },
+    "readiness": {
+      "description": "3 · Readiness Decision Dashboard: evidence, thresholds, gaps and status per pillar.",
+      "start": "readiness"
+    },
+    "plan": {
+      "description": "4 · Next-step plan: three checks before a pilot, and the bounded pilot.",
+      "start": "plan"
+    },
+    "decision": {
+      "description": "5 · Readiness decision, next action, owner and evidence threshold.",
+      "start": "decision"
+    },
+    "appendix": {
+      "description": "Appendix: links to the traceable evidence.",
+      "start": "evidence"
+    },
+    "pitch": {
+      "description": "What takeover is: the app and the Pako idea.",
+      "start": "product"
+    }
   },
   "faces": {
     "dm-sans": {

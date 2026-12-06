@@ -277,3 +277,11 @@ section.center {
   background: var(--mid);
   color: var(--bg);
 }
+
+/* App screenshots stand in a drawn phone. */
+.phone {
+  border: 10px solid var(--ink);
+  border-radius: 44px;
+  overflow: hidden;
+  background: var(--bg);
+}
