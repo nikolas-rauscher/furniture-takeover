@@ -15,10 +15,11 @@
   "cover": "cover",
   "order": [
     "cover",
-    "hero",
     "product",
+    "hero",
     "pako",
     "progress",
+    "survey",
     "test",
     "readiness",
     "plan",
@@ -35,8 +36,8 @@
       "start": "progress"
     },
     "test": {
-      "description": "2 · The scenario survey: rules set before launch, results, failures and learning.",
-      "start": "test"
+      "description": "2 · The scenario survey: what we ask and why, then rules, counts so far, failures and learning.",
+      "start": "survey"
     },
     "readiness": {
       "description": "3 · Readiness Decision Dashboard: evidence, thresholds, gaps and status per pillar.",
@@ -55,8 +56,8 @@
       "start": "evidence"
     },
     "pitch": {
-      "description": "What takeover is: Pako, the app and the idea.",
-      "start": "hero"
+      "description": "What takeover is: the app, Pako and how Pako helps.",
+      "start": "product"
     }
   },
   "faces": {
