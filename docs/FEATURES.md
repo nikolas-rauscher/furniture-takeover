@@ -104,7 +104,7 @@ Pako summarises the other student's reply and suggests answers that only the rea
 ![Pako reads a reply](screenshots/feature-reply-reading.png)
 
 - With Read new replies automatically on (settings, on by default), Pako reads each new reply. A tapped suggestion goes into the draft and can be edited before sending.
-- Email addresses and phone numbers are removed from messages before they reach the model. In account mode, auto-read stops when fewer than 6 readings are left for the day.
+- Contact details are removed from messages before they reach the model: email addresses (also written as [at] and [dot]), phone numbers (also spaced out or spelled in words), social media handles and chat links such as t.me. In account mode, auto-read stops when fewer than 6 readings are left for the day.
 
 ### Messages
 
