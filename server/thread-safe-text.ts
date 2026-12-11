@@ -20,9 +20,10 @@ const DISGUISED_EMAIL = new RegExp(
   "giu",
 );
 
-/** "lea at epfl dot ch", "lea @ epfl.ch": a spaced "at" counts only before "dot" or a mail ending. */
+// "at the point" and "at meeting point" describe a place, even when "point" precedes a word like "de".
+const SPACED_AT = String.raw`(?:\s+at\s+(?!(?:the|meeting|pick-?up|collection)\s+point\b)|\s*@\s+)`;
 const SPACED_EMAIL = new RegExp(
-  String.raw`${MAIL_NAME}(?:\s+(?:at|@)\s+|@\s+)[\p{L}\p{N}-]+(?:(?:${SPELLED_DOT}|\.)[\p{L}\p{N}-]+)*(?:\.(?:ch|com|net|org|fr|de|it|eu|li|io|edu|info|me)|${SPELLED_DOT}\p{L}{2,})${END}`,
+  String.raw`${MAIL_NAME}${SPACED_AT}[\p{L}\p{N}-]+(?:(?:${SPELLED_DOT}|\.)[\p{L}\p{N}-]+)*(?:\.(?:ch|com|net|org|fr|de|it|eu|li|io|edu|info|me)|${SPELLED_DOT}\p{L}{2,})${END}`,
   "giu",
 );
 
@@ -37,7 +38,8 @@ const CHAT_LINK =
  * after two digits, and the French pairs must share one separator.
  */
 const PHONE_NUMBERS = [
-  /(?:\+|\b00)\s?[1-9](?:[\s.\-/]?(?:\(\d{1,4}\)|\d)){6,13}/g,
+  // The minutes in "18:00 12.12.2026" are not an international prefix.
+  /(?:\+|(?<!\d:)\b00)\s?[1-9](?:[\s.\-/]?(?:\(\d{1,4}\)|\d)){6,13}/g,
   /(?<!\d)\(?0\d{2}\)?(?:[\s.\-/]{0,3}\d){7}(?!\d)/g,
   /(?<![\d+])(?:41[\s.\-/]?)?7[5-9](?:[\s.\-/]?\d){7}(?!\d)/g,
   /(?<!\d)\(?01[5-7]\d\)?(?:[\s.\-/]{0,3}\d){7,8}(?!\d)/g,
@@ -127,7 +129,8 @@ const PAYMENT_METHOD = anyOf(
 
 const PAY = String.raw`pay\p{L}*|paid|paie\p{L}*|transf[eé]r\p{L}*|deposit\p{L}*|vers(?:e[rz]?|ement|[ée]e?s?)|vir(?:e[rz]?|ement|[ée]e?s?)|(?:be)?zahl\p{L}*|(?:ü|ue)berweis\p{L}*|twint\p{L}*|pag(?:a|o|hi)\p{L}*`;
 /** "send" is a payment only with money close by: "send me CHF 20" or "send me 20", not "send you 3 photos". */
-const SEND_MONEY = String.raw`(?:send|envo[iy]|schick)\p{L}*(?:[^.!?;]{0,20}?${START}(?:money|cash|payment|chf|fr|francs?|franken|euros?|argent|geld|soldi|\d+(?:[.,]\d+)?\s*(?:chf|fr|francs?|franken|euros?|€|\.-))|\s+(?:me|us|mir|uns)\s+\d+(?:[.,]\d+)?(?=\s*(?:$|[^\s\p{L}]|(?:before|now|first|up|in|ahead|via|by|on|for|and|so|to|avant|vorher|zuerst|maintenant|d['’]avance)${END})))`;
+const PRICE_SHARE = String.raw`(?:half|part|\d+ ?%)(?: of)? (?:the )?price`;
+const SEND_MONEY = String.raw`(?:send|envo[iy]|schick)\p{L}*(?:[^.!?;]{0,20}?${START}(?:money|cash|payment|${PRICE_SHARE}|amount|balance|chf|fr|francs?|franken|euros?|argent|geld|soldi|\d+(?:[.,]\d+)?\s*(?:chf|fr|francs?|franken|euros?|€|\.-))|\s+(?:(?:me|us|mir|uns)\s+)?\d+(?:[.,]\d+)?(?=\s*(?:$|[^\s\p{L}]|(?:before|now|first|up|in|ahead|via|by|on|for|and|so|to|avant|vorher|zuerst|maintenant|d['’]avance)${END})))`;
 const PAYING = String.raw`${START}(?:${PAY}|${SEND_MONEY})${END}`;
 
 /** Before the handover, in English, French, German and Italian. */
@@ -166,9 +169,9 @@ const ADVANCE_PAYMENT = [
     String.raw`${START}(?:im voraus|vorab|vorher|zuerst|jetzt|sofort|in anticipo|subito)${END}${NEARBY}(?:${PAY})${END}`,
     "iu",
   ),
-  // A share now: "half now", "50% up front", "la moitié maintenant", "die Hälfte jetzt"
+  // A share can refer to the furniture when it follows a pickup verb (or precedes one in German).
   anyOf(
-    String.raw`(?:half|\d+ ?%|la moiti[ée]|une partie|die h(?:ä|ae)lfte|einen teil|la met[àa])\s+(?:now|up ?front|in advance|first|maintenant|d['’]avance|tout de suite|jetzt|sofort|vorab|im voraus|subito|adesso)`,
+    String.raw`(?<!(?:pick up|collect|r[ée]cup[ée]rer|chercher|ritirare)\s+(?:(?:one|the first)\s+)?)(?:half|\d+ ?%|la moiti[ée]|une partie|die h(?:ä|ae)lfte|einen teil|la met[àa])\s+(?:now|up ?front|in advance|first|maintenant|d['’]avance|tout de suite|jetzt|sofort|vorab|im voraus|subito|adesso)(?!\s+(?:abholen|mitnehmen)\b)`,
   ),
 ];
 
